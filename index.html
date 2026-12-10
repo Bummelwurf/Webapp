@@ -122,6 +122,16 @@
 
       --text-subtle: #64748b;
 
+      --chart-grid: rgba(51, 65, 85, 0.55);
+
+      --chart-text: #94a3b8;
+
+      --chart-green: #10b981;
+
+      --chart-red: #f43f5e;
+
+      --chart-now: rgba(226, 232, 240, 0.45);
+
     }
 
 
@@ -740,6 +750,11 @@
     html.light body {
       background-color: #FAF7F2 !important;
       color: #18181B !important;
+      --chart-grid: #E7E2DA;
+      --chart-text: #71717A;
+      --chart-green: #16A34A;
+      --chart-red: #DC2626;
+      --chart-now: rgba(24, 24, 27, 0.35);
     }
 
     html.light header {
@@ -1030,45 +1045,6 @@
     }
     html.light .trip-cell-selected {
       background-color: #DCFCE7 !important;
-    }
-
-    /* Mode Toggle (16:30 | Nach 16:35) */
-    #modeToggleGroup {
-      background-color: rgba(30, 41, 59, 0.9);
-      border: 1px solid rgba(51, 65, 85, 0.7);
-    }
-    .mode-toggle-btn {
-      color: #94a3b8;
-      background-color: transparent;
-      border-radius: 0.375rem;
-      padding: 0.25rem 0.625rem;
-      font-size: 11px;
-      font-weight: 600;
-      line-height: 1.25;
-      white-space: nowrap;
-      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .mode-toggle-btn:hover {
-      color: #f1f5f9;
-    }
-    .mode-toggle-btn.is-active {
-      background-color: #059669;
-      color: #ffffff;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-    }
-    html.light #modeToggleGroup {
-      background-color: #F4F0EB !important;
-      border-color: #E7E2DA !important;
-    }
-    html.light .mode-toggle-btn {
-      color: #52525B !important;
-    }
-    html.light .mode-toggle-btn:hover {
-      color: #18181B !important;
-    }
-    html.light .mode-toggle-btn.is-active {
-      background-color: #16A34A !important;
-      color: #FFFFFF !important;
     }
 
     /* =====================================================================
@@ -1911,23 +1887,13 @@
 
       </div>
 
-      <!-- Rechte Header-Steuerung: Zeitfenster-Toggle & Theme-Toggle -->
-      <div class="flex items-center gap-2 shrink-0">
+      <!-- Theme Toggle Button (Light / Dark) -->
 
-        <div id="modeToggleGroup" class="inline-flex items-center p-0.5 rounded-lg bg-slate-800/90 border border-slate-700/70 text-[11px] font-semibold shadow-inner" role="group" aria-label="Zeitfenster wählen">
-          <button id="btnModeStandard" type="button" aria-pressed="true" class="mode-toggle-btn is-active px-2.5 py-1 rounded-md transition cursor-pointer whitespace-nowrap">16:30</button>
-          <button id="btnModeAfter1635" type="button" aria-pressed="false" class="mode-toggle-btn px-2.5 py-1 rounded-md transition cursor-pointer whitespace-nowrap">Nach 16:35</button>
-        </div>
+      <button id="btnThemeToggle" title="Design umschalten (Hell / Dunkel)" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition flex items-center justify-center cursor-pointer min-h-[34px] min-w-[34px]">
 
-        <!-- Theme Toggle Button (Light / Dark) -->
+        <span id="themeToggleIcon" class="text-sm select-none">☀️</span>
 
-        <button id="btnThemeToggle" title="Design umschalten (Hell / Dunkel)" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition flex items-center justify-center cursor-pointer min-h-[34px] min-w-[34px]">
-
-          <span id="themeToggleIcon" class="text-sm select-none">☀️</span>
-
-        </button>
-
-      </div>
+      </button>
 
     </div>
 
@@ -2116,12 +2082,45 @@
 
       </div>
 
-      <!-- RIGHT COLUMN (Desktop: 6 Spalten / 50% Breite, streckt sich über volle Höhe bündig nach unten; Mobile: vollständig ausgeblendet) -->
-      <div class="hidden lg:flex lg:col-span-6 flex-col h-full">
+      <!-- RIGHT COLUMN (Desktop: Graph oben + Monitor 15-19 Uhr unten; Mobile: Graph sichtbar, Monitor ausgeblendet) -->
+      <div class="lg:col-span-6 flex flex-col space-y-4 h-full">
 
-        <!-- BLOCK 2: RE10 & BUS 63 MONITOR (NIEUKERK & FRIEDHOF) -->
+        <!-- BLOCK 2A: VERSPÄTUNGEN HEUTE (TAGES-GRAPH 08:00–19:00) -->
+        <div id="delayChartCard" class="glass-card p-4 sm:p-5 border-slate-800/80 bg-slate-900/75 shadow-md">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="min-w-0">
+              <h3 class="text-sm font-bold text-white tracking-tight flex items-center space-x-2">
+                <span>📈 Verspätungen heute</span>
+              </h3>
+              <div id="delayChartStats" class="text-[11px] font-mono text-slate-400 mt-0.5">
+                Tagesverlauf 08:00–19:00
+              </div>
+            </div>
 
-        <div class="glass-card p-4 sm:p-5 border-slate-800/80 bg-slate-900/70 flex-1 flex flex-col justify-between h-full">
+            <div class="inline-flex items-center p-1 rounded-xl bg-slate-950/80 border border-slate-800 text-xs self-start sm:self-auto shrink-0 shadow-inner">
+              <button id="btnChartRe10" type="button" class="px-2.5 py-1 rounded-lg font-semibold transition cursor-pointer text-emerald-300 bg-slate-800 border border-emerald-500/40 shadow-sm flex items-center space-x-1">
+                <span>🚆</span>
+                <span>RE10</span>
+              </button>
+              <button id="btnChartBus63" type="button" class="px-2.5 py-1 rounded-lg font-semibold transition cursor-pointer text-slate-400 hover:text-slate-200 border border-transparent flex items-center space-x-1">
+                <span>🚌</span>
+                <span>Bus 63</span>
+              </button>
+              <button id="btnChartSb41" type="button" class="px-2.5 py-1 rounded-lg font-semibold transition cursor-pointer text-slate-400 hover:text-slate-200 border border-transparent flex items-center space-x-1">
+                <span>🚐</span>
+                <span>SB41</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="delayChartContainer" class="mt-3 w-full">
+            <!-- Inline SVG Graph via renderDelayChart() -->
+          </div>
+        </div>
+
+        <!-- BLOCK 2B: RE10 & BUS 63 MONITOR (15:00–19:00, DESKTOP ONLY) -->
+
+        <div id="monitorCard" class="hidden lg:flex glass-card p-4 sm:p-5 border-slate-800/80 bg-slate-900/70 flex-1 flex-col justify-between">
 
           <div class="flex-1 flex flex-col min-h-0">
 
@@ -2139,7 +2138,7 @@
 
                 <h3 class="text-sm font-bold text-white tracking-tight">RE10 & Bus 63 Monitor (Nieukerk & Friedhof)</h3>
 
-                <p class="text-[11px] text-slate-400 mt-0.5">Tageshistorie & Feierabendtakt Richtung Geldern / Kleve – Vermeidung von Strandungen</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">Feierabendfenster 15:00–19:00 Uhr Richtung Geldern / Kleve</p>
 
               </div>
 
@@ -2149,7 +2148,7 @@
 
             <!-- Summary Badge -->
 
-            <div class="my-2.5 shrink-0">
+            <div class="my-2 shrink-0">
 
               <span id="re10SummaryBadge" class="inline-block text-[10px] sm:text-[11px] px-2.5 py-1 rounded-md font-semibold bg-emerald-950/70 text-emerald-300 border border-emerald-500/40">
 
@@ -2191,17 +2190,17 @@
 
                   <tr class="border-b border-slate-800 text-slate-400 uppercase tracking-wider text-[9px] bg-slate-950/60">
 
-                    <th class="col-re10 py-2 sm:py-2.5 px-2 font-medium">RE10 NIEUKERK</th>
+                    <th class="col-re10 py-1.5 sm:py-2 px-2 font-medium">RE10 NIEUKERK</th>
 
-                    <th class="col-re10 py-2 sm:py-2.5 px-1 font-medium">PLAN</th>
+                    <th class="col-re10 py-1.5 sm:py-2 px-1 font-medium">PLAN</th>
 
-                    <th class="col-re10 py-2 sm:py-2.5 px-1.5 font-medium">STATUS</th>
+                    <th class="col-re10 py-1.5 sm:py-2 px-1.5 font-medium">STATUS</th>
 
-                    <th class="col-bus63 py-2 sm:py-2.5 px-2 font-medium border-l border-slate-800/80">BUS 63 FRIEDHOF</th>
+                    <th class="col-bus63 py-1.5 sm:py-2 px-2 font-medium border-l border-slate-800/80">BUS 63 FRIEDHOF</th>
 
-                    <th class="col-bus63 py-2 sm:py-2.5 px-1 font-medium">PLAN</th>
+                    <th class="col-bus63 py-1.5 sm:py-2 px-1 font-medium">PLAN</th>
 
-                    <th class="col-bus63 py-2 sm:py-2.5 px-1.5 font-medium">STATUS</th>
+                    <th class="col-bus63 py-1.5 sm:py-2 px-1.5 font-medium">STATUS</th>
 
                   </tr>
 
@@ -2209,7 +2208,7 @@
 
                 <tbody id="monitorTableBody" class="font-mono text-slate-300 divide-y divide-slate-800/40 text-[10px] sm:text-[11px]">
 
-                  <!-- Dynamisch befüllt mit Fahrten Richtung Geldern & Kleve -->
+                  <!-- Dynamisch befüllt mit Fahrten 15:00-19:00 Uhr -->
 
                 </tbody>
 
@@ -2223,7 +2222,7 @@
 
           <!-- BLOCK 3: FOOTER DES MONITOR PANELS -->
 
-          <div class="pt-3 mt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400 shrink-0">
+          <div class="pt-2.5 mt-2.5 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400 shrink-0">
 
             <span class="flex items-center space-x-1.5 text-slate-300">
 
@@ -2774,15 +2773,13 @@
 
       audioUnlocked: false,
 
-      lucasAvailable: true, // Immer true (Toggle entfernt)
-
-      after1635Mode: false,
-
-      after1635Data: null,
-
       selectedTrip: null,
 
       progressTabClicked: false,
+
+      chartVehicle: "re10", // "re10" | "bus63" | "sb41"
+
+      chartTabClicked: false,
 
       lastRenderMinute: null,
 
@@ -2806,19 +2803,19 @@
 
       route1: {
 
-        plannedDep: "16:35",
+        plannedDep: "16:36",
 
-        liveDep: "16:38",
+        liveDep: "16:36",
 
-        delayMin: 3,
+        delayMin: 0,
 
-        arrivalGeldern: "16:58",
+        arrivalGeldern: "16:57",
 
         cancelled: false,
 
-        score: 98,
+        score: 20,
 
-        status: "OPTIMAL"
+        status: "ONTIME"
 
       },
 
@@ -2852,13 +2849,13 @@
 
         targetTransferBuffer: 24,
 
-        targetTrain: "RE10 17:23 (Plan)",
+        targetTrain: "RE10 17:25 (Plan)",
 
-        targetDep: "17:23",
+        targetDep: "17:25",
 
         arrivalGeldern: "17:31",
 
-        score: 60,
+        score: 85,
 
         status: "NORMAL"
 
@@ -2866,17 +2863,17 @@
 
       recommendation: {
 
-        type: "ROUTE_1",
+        type: "ROUTE_2_STANDARD",
 
-        title: "Bus 63: Lucas Transit GmbH ➔ Straelen Friedhof ➔ Geldern",
+        title: "Bahn RE10 um 17:25 Uhr",
 
-        explanation: "Feierabend um 16:30 Uhr am Kromsteg 29. Lucas fährt mit dem Auto (ca. 3–4 Min ab Kromsteg 29, Eintreffen Friedhof ~16:35 Uhr) UND Bus 63 hat +3 Min Verspätung (Abfahrt 16:38 Uhr). Ankunft Geldern bereits ca. 16:58 Uhr – ca. 32–33 Minuten schneller als die reguläre Bahn RE10 (Zielzug 17:23/17:25 Uhr, Ankunft 17:31 Uhr)! Keine Umstiege.",
+        explanation: "SB41 ab Boekholt 16:49 ➔ RE10 ab Nieukerk 17:25",
 
-        confidence: "97%",
+        confidence: "88%",
 
-        arrival: "ca. 16:58 Uhr (⚡ ~32 Min vor Bahn)",
+        arrival: "ca. 17:31 Uhr",
 
-        badge: "KLARE EMPFEHLUNG: BUS 63",
+        badge: "RE10",
 
         theme: "green"
 
@@ -3150,9 +3147,9 @@
 
 
 
-    // --- 3. DECISION ENGINE (STRENGE REGELN & SB41-ECHTZEIT & LUCAS TRANSIT) ---
+    // --- 3. DECISION ENGINE & SCHEDULE HELPERS ---
 
-    function buildAfter1635FallbackList(times, prefix, defaultReason) {
+    function buildFallbackList(times, prefix, defaultReason) {
       return times.map((t, idx) => ({
         id: `${prefix} (${idx + 1})`,
         plan: t,
@@ -3160,6 +3157,7 @@
         live: t,
         delay: 0,
         cancelled: false,
+        realTime: false,
         reason: defaultReason,
         lage: defaultReason,
         status: "ONTIME",
@@ -3168,660 +3166,92 @@
       }));
     }
 
-    function computeAfter1635Plan() {
-      const now = getCurrentTime();
-      const nowMin = now.getHours() * 60 + now.getMinutes();
-      const refMin = Math.max(16 * 60 + 37, nowMin);
-
-      const liveBus63After = (state.liveBus63List || []).filter(t => timeToMinutes(t.plan) > 16 * 60 + 36);
-      const liveSb41After = (state.liveSb41List || []).filter(t => timeToMinutes(t.plan) > 16 * 60 + 35);
-      const liveRe10After = (state.liveRe10List || []).filter(t => timeToMinutes(t.plan) > 16 * 60 + 35);
-
-      const bus63After = liveBus63After.length > 0
-        ? liveBus63After
-        : buildAfter1635FallbackList(["17:36", "18:36", "19:36", "20:36", "21:36", "22:36", "23:36"], "Bus 63", "Pünktlich (Regulärer Takt)");
-
-      const sb41After = liveSb41After.length > 0
-        ? liveSb41After
-        : buildAfter1635FallbackList(["16:49", "17:19", "17:49", "18:19", "18:49", "19:49", "20:49", "21:49", "22:49"], "SB41", "Pünktlich – Freie Fahrt auf der B58");
-
-      const re10After = liveRe10After.length > 0
-        ? liveRe10After
-        : buildAfter1635FallbackList(["16:55", "17:25", "17:55", "18:25", "18:55", "19:25", "19:55", "20:25", "20:55", "21:25", "21:55"], "RE10", "Pünktlich (Planmäßig)");
-
-      const nextBus63 = bus63After.find(t => !t.cancelled && timeToMinutes(t.liveTime || t.plan) >= refMin) || null;
-      let bus63LiveMin = null;
-      let bus63ArrMin = null;
-      let bus63ArrStr = null;
-      let waitToBus63 = null;
-      let bus63Reachable = false;
-
-      if (nextBus63) {
-        const bDep = nextBus63.liveTime || nextBus63.plan;
-        bus63LiveMin = timeToMinutes(bDep);
-        bus63ArrMin = bus63LiveMin + 21;
-        bus63ArrStr = addMinutesToTime(bDep, 21);
-        waitToBus63 = bus63LiveMin - refMin;
-        bus63Reachable = Boolean(state.lucasAvailable) || (waitToBus63 >= 12);
-      }
-
-      const nextSb41 = sb41After.find(t => !t.cancelled && timeToMinutes(t.liveTime || t.plan) >= refMin) || null;
-      let sb41LiveMin = null;
-      let sb41ArrMin = null;
-      let sb41ArrStr = null;
-
-      if (nextSb41) {
-        const sDep = nextSb41.liveTime || nextSb41.plan;
-        sb41LiveMin = timeToMinutes(sDep);
-        sb41ArrMin = sb41LiveMin + 10;
-        sb41ArrStr = addMinutesToTime(sDep, 10);
-      }
-
-      const nextRe10 = nextSb41
-        ? (re10After.find(t => !t.cancelled && timeToMinutes(t.liveTime || t.plan) >= sb41ArrMin + 2) || null)
-        : (re10After.find(t => !t.cancelled && timeToMinutes(t.liveTime || t.plan) >= refMin) || null);
-
-      let re10LiveMin = null;
-      let re10ArrMin = null;
-      let re10ArrStr = null;
-      let transferBuffer = null;
-
-      if (nextRe10) {
-        const rDep = nextRe10.liveTime || nextRe10.plan;
-        re10LiveMin = timeToMinutes(rDep);
-        re10ArrMin = re10LiveMin + 6;
-        re10ArrStr = addMinutesToTime(rDep, 6);
-        transferBuffer = nextSb41 ? (re10LiveMin - sb41ArrMin) : null;
-      }
-
-      const busValid = Boolean(nextBus63 && bus63Reachable);
-      const railValid = Boolean(nextSb41 && nextRe10);
-
-      let winner = "NONE";
-      if (busValid && railValid) {
-        winner = bus63ArrMin <= re10ArrMin ? "BUS63" : "RE10";
-      } else if (busValid) {
-        winner = "BUS63";
-      } else if (railValid) {
-        winner = "RE10";
-      }
-
-      state.after1635Data = {
-        refMin,
-        bus63After,
-        sb41After,
-        re10After,
-        nextBus63,
-        bus63LiveMin,
-        bus63ArrMin,
-        bus63ArrStr,
-        waitToBus63,
-        bus63Reachable,
-        nextSb41,
-        sb41LiveMin,
-        sb41ArrMin,
-        sb41ArrStr,
-        nextRe10,
-        re10LiveMin,
-        re10ArrMin,
-        re10ArrStr,
-        transferBuffer,
-        winner
-      };
-
-      if (winner === "BUS63") {
-        const bDep = nextBus63.liveTime || nextBus63.plan;
-        const delayTag = nextBus63.delay > 0 ? ` (+${nextBus63.delay}m)` : "";
-        const statusText = railValid
-          ? `Schneller als RE10 ${nextRe10.liveTime || nextRe10.plan} (Ank. ${re10ArrStr})`
-          : `Nächster Bus ab Straelen Friedhof${delayTag}`;
-        state.recommendation = {
-          type: "AFTER_BUS63",
-          badge: `NÄCHSTE FAHRT: BUS 63 (${bDep})`,
-          theme: "green",
-          title: `Bus 63 (${bDep} Uhr)`,
-          arrival: `ca. ${bus63ArrStr} Uhr`,
-          confidence: nextBus63.delay > 0 ? "92%" : "96%",
-          statusIcon: "🟢",
-          statusText: statusText,
-          summaryHtml: state.lucasAvailable
-            ? `<span>🚗 Mit Lucas zu Friedhof</span><span>🚌 Bus 63 (${bDep}) ➔ Geldern</span>`
-            : `<span>🚶 Fußweg Friedhof (~${Math.max(12, waitToBus63)}m Wartezeit)</span><span>🚌 Bus 63 (${bDep}) ➔ Geldern</span>`,
-          actionText: `Bus 63 um ${bDep} Uhr nehmen`,
-          explanation: statusText
-        };
-      } else if (winner === "RE10") {
-        const sbDep = nextSb41.liveTime || nextSb41.plan;
-        const reDep = nextRe10.liveTime || nextRe10.plan;
-        const statusIcon = (nextBus63 && !bus63Reachable) ? "❌" : "🟢";
-        let statusText = `Umstieg Nieukerk (${transferBuffer} Min Puffer)`;
-        if (busValid) {
-          statusText = `Schneller als Bus 63 ${nextBus63.liveTime || nextBus63.plan} (Ank. ${bus63ArrStr})`;
-        } else if (nextBus63 && !bus63Reachable) {
-          statusText = `Bus 63 ${nextBus63.liveTime || nextBus63.plan} ohne Auto zu knapp`;
-        }
-        state.recommendation = {
-          type: "AFTER_RE10",
-          badge: `NÄCHSTE FAHRT: BAHN RE10 (${reDep})`,
-          theme: "green",
-          title: `Bahn RE10 (${reDep} Uhr)`,
-          arrival: `ca. ${re10ArrStr} Uhr (via SB41 ${sbDep})`,
-          confidence: (transferBuffer !== null && transferBuffer >= 5) ? "94%" : "86%",
-          statusIcon: statusIcon,
-          statusText: statusText,
-          summaryHtml: `<span>🚶 Fußweg Boekholt</span><span>🚌 SB41 (${sbDep}) ➔ Nieukerk (${sb41ArrStr})</span><span>🚆 RE10 (${reDep}) ➔ Geldern</span>`,
-          actionText: `SB41 (${sbDep}) ➔ RE10 (${reDep}) nehmen`,
-          explanation: statusText
-        };
-      } else {
-        state.recommendation = {
-          type: "AFTER_NONE",
-          badge: "BETRIEBSSCHLUSS",
-          theme: "red",
-          title: "Keine weiteren Fahrten heute",
-          arrival: "Heute keine Verbindung mehr",
-          confidence: "100%",
-          statusIcon: "❌",
-          statusText: "Alle heutigen Verbindungen nach Geldern sind bereits abgefahren",
-          summaryHtml: `<span class="text-rose-400 font-medium">⚠️ Keine Bus 63 oder SB41/RE10 Abfahrt mehr heute</span>`,
-          actionText: "Fahrplan aktualisieren",
-          explanation: "Keine weiteren Abfahrten im heutigen Takt."
-        };
-      }
-    }
-
     function computeDecision() {
-
-      if (state.after1635Mode) {
-        computeAfter1635Plan();
-        return;
-      }
-
       const r1 = state.route1;
-
       const r2 = state.route2;
 
-      const lucas = state.lucasAvailable;
-
-
-
-      // STRENGE BEDINGUNGEN FÜR BUS 63:
-
-      // 1. Lucas fährt heute mit dem Auto ab Kromsteg 29
-
-      // 2. Bus 63 (16:35 Uhr an Straelen Friedhof) ist nicht ausgefallen
-
-      // 3. Bus 63 hat mindestens +3 Minuten Verspätung! (Verspätung < 3 Min -> NICHT MACHBAR!)
-
-      let r1Viable = false;
-
-      let r1UnfeasibleMsg = "";
-
-
-
-      if (!lucas) {
-        r1Viable = false;
-        r1UnfeasibleMsg = "❌ Lucas fährt heute nicht";
-      } else if (r1.cancelled) {
-        r1Viable = false;
-        r1UnfeasibleMsg = "❌ Bus 63 Ausfall";
-      } else if (r1.delayMin < 3) {
-        r1Viable = false;
-        r1UnfeasibleMsg = "❌ Bus 63 zu pünktlich";
-      } else {
-        r1Viable = true;
-      }
+      const r1Viable = !r1.cancelled && r1.delayMin >= 3;
+      const r1UnfeasibleMsg = r1.cancelled ? "❌ Bus 63 Ausfall" : (r1.delayMin < 3 ? "❌ Bus 63 zu pünktlich" : "");
 
       state.r1Viable = r1Viable;
       state.r1UnfeasibleMsg = r1UnfeasibleMsg;
 
-
-
-      // SB41 LIVE-FAHRZEITEN & NIEUKERK-ANKUNFT BERECHNEN:
-
-      // Plan-Abfahrt Boekholt: 16:49 Uhr (49 Min ab 16:00)
-
-      // Plan-Fahrzeit Boekholt ➔ Nieukerk Bf: 10 Minuten (Ankunft 16:59 Uhr = 59 Min ab 16:00)
-
       const sb41BaseDepMin = 49;
-
       const sb41Delay = r2.sb41Cancelled ? 0 : (r2.sb41Delay || 0);
-
       const sb41DepMin = sb41BaseDepMin + sb41Delay;
-
-      const sb41ArrMin = sb41DepMin + 10; // Ankunft in Nieukerk Bf
-
-
+      const sb41ArrMin = sb41DepMin + 10;
 
       if (r2.sb41Cancelled) {
-
         r2.sb41Live = "AUSFALL";
-
         r2.arrivalNieukerk = "KEINE ANKUNFT";
-
       } else {
-
         const depH = 16 + Math.floor(sb41DepMin / 60);
-
         const depM = sb41DepMin % 60;
-
         r2.sb41Live = `${depH}:${String(depM).padStart(2, "0")}`;
 
-
-
         const arrH = 16 + Math.floor(sb41ArrMin / 60);
-
         const arrM = sb41ArrMin % 60;
-
         r2.arrivalNieukerk = `${arrH}:${String(arrM).padStart(2, "0")}`;
-
       }
 
-
-
-      // RE10 Abfahrten ab Nieukerk (in Minuten ab 16:00):
-
-      // Früherer Zug: Plan 16:53 Uhr (53 Min)
-
-      // Regulärer Zielzug: Plan 17:23 Uhr (83 Min)
-
       const re10EarlyDepMin = 53 + (r2.re10Delay || 0);
-
-      const re10TargetDepMin = 83; // 17:23 Uhr
-
-
-
-      // SPEED-TIPP PRÜFUNG:
-
-      // Klappt NUR wenn:
-
-      // 1. SB41 nicht ausgefallen ist
-
-      // 2. RE10 nicht ausgefallen ist
-
-      // 3. RE10 später abfährt als die reale SB41-Ankunft in Nieukerk plus mind. 1 Min Umsteigezeit
-
-      // 4. RE10 Verspätung mind. 5 Min und max 25 Min
-
+      const re10TargetDepMin = 83;
       const minTransferSpeed = 1;
-
       const canCatchEarlier = !r2.sb41Cancelled && !r2.re10Cancelled &&
-
         (re10EarlyDepMin >= (sb41ArrMin + minTransferSpeed)) &&
-
         (r2.re10Delay >= 5 && r2.re10Delay <= 25);
-
-
 
       r2.canCatchEarlier = canCatchEarlier;
 
-
-
-      // Transferpuffer für regulären Zielzug (RE10 17:23 Uhr):
-
       const buffer1723 = re10TargetDepMin - sb41ArrMin;
-
       r2.targetTransferBuffer = buffer1723;
-
-      // Bei extrem hoher Verspätung des SB41 (> 22 Min) oder Ausfall: RE10 17:23 Uhr gefährdet oder verpasst!
-
       r2.targetTrainMissed = !r2.sb41Cancelled && (buffer1723 < 2);
 
-
-
       if (r2.re10Cancelled || r2.targetTrain1723Cancelled) {
-
         r2.targetTrain = "RE10 (Ausfall)";
-
         r2.targetDep = "AUSFALL";
-
         r2.arrivalGeldern = "STRANDUNG";
-
       } else if (r2.sb41Cancelled) {
-
-        r2.targetTrain = "RE10 17:23 (SB41 Ausfall)";
-
+        r2.targetTrain = "RE10 17:25 (SB41 Ausfall)";
         r2.targetDep = "---";
-
         r2.arrivalGeldern = "KEINE FAHRT";
-
       } else if (canCatchEarlier) {
-        r2.targetTrain = `RE10 16:53 (+${r2.re10Delay}m Speed-Tipp)`;
-        r2.targetDep = addMinutesToTime("16:53", r2.re10Delay);
-        r2.arrivalGeldern = addMinutesToTime(r2.targetDep, 7);
-
+        r2.targetTrain = `RE10 16:55 (+${r2.re10Delay}m Speed-Tipp)`;
+        r2.targetDep = addMinutesToTime("16:55", r2.re10Delay);
+        r2.arrivalGeldern = addMinutesToTime(r2.targetDep, 6);
       } else if (r2.targetTrainMissed) {
-
-        r2.targetTrain = "RE10 17:23 (Gefährdet/Verpasst!)";
-
-        r2.targetDep = "17:23";
-
-        r2.arrivalGeldern = buffer1723 < 0 ? "STRANDUNG / 17:53" : "17:31 (Sehr knapp!)";
-
+        r2.targetTrain = "RE10 17:25 (Gefährdet)";
+        r2.targetDep = "17:25";
+        r2.arrivalGeldern = buffer1723 < 0 ? "17:55" : "17:31 (Knapp)";
       } else {
-
-        r2.targetTrain = "RE10 17:23 (Plan)";
-
-        r2.targetDep = "17:23";
-
+        r2.targetTrain = "RE10 17:25 (Plan)";
+        r2.targetDep = "17:25";
         r2.arrivalGeldern = "17:31";
-
       }
 
-
-
-      // --- ENTSCHEIDUNGSMATRIX & EMPFEHLUNG ---
-
-
-
-      // FALL A: SB41 TOTALAUSFALL IN BOEKHOLT
-
-      if (r2.sb41Cancelled) {
-
-        r2.score = 5;
-
-        if (r1Viable) {
-
-          r1.score = 99;
-
-          state.recommendation = {
-
-            type: "ROUTE_1_SB41_CHAOS",
-
-            badge: "ACHTUNG: SB41 AUSFALL IN BOEKHOLT",
-
-            theme: "red",
-
-            title: "Nur Bus 63 nehmen! (SB41 fällt heute aus)",
-
-            explanation: `Der Zubringer-Bus SB41 an der Haltestelle Straelen Boekholt fällt heute aus! Ein Erreichen der Züge RE10 in Nieukerk ist nicht möglich. Bus 63 ist dank Lucas Transit GmbH und +${r1.delayMin} Min Busverspätung (Abfahrt ca. ${r1.liveDep} Uhr) optimal machbar. Fahre keinesfalls nach Boekholt!`,
-
-            confidence: "99%",
-
-            arrival: `ca. ${r1.arrivalGeldern} Uhr`
-
-          };
-
-        } else {
-
-          r1.score = 15;
-
-          state.recommendation = {
-
-            type: "CRITICAL_WARNING",
-
-            badge: "⚠️ KRITISCHE VERKEHRSMELDUNG",
-
-            theme: "red",
-
-            title: "Achtung: Weder SB41 noch Bus 63 machbar!",
-
-            explanation: `SB41 an Straelen Boekholt fällt aus UND Bus 63 ist nicht erreichbar (${r1UnfeasibleMsg.replace('❌ ', '')}). Bitte private Fahrgemeinschaft oder spätere Verbindung prüfen!`,
-
-            confidence: "30%",
-
-            arrival: "Unbekannt"
-
-          };
-
-        }
-
-        return;
-
-      }
-
-
-
-      // FALL B: RE10 TOTALAUSFALL IN NIEUKERK
-
-      if (r2.re10Cancelled) {
-
-        if (r1Viable) {
-
-          r1.score = 99;
-
-          r2.score = 10;
-
-          state.recommendation = {
-
-            type: "ROUTE_1_CHAOS_FALLBACK",
-
-            badge: "ACHTUNG: BAHNCHAOS IN NIEUKERK",
-
-            theme: "red",
-
-            title: "Nur Bus 63 nehmen! (Straelen Friedhof via Lucas Transit)",
-
-            explanation: `Der RE10 Niers-Express fällt heute in Nieukerk aus. Bus 63 ist dank Lucas Transit GmbH und +${r1.delayMin} Min Busverspätung (Abfahrt ca. ${r1.liveDep} Uhr) optimal machbar. Fahre keinesfalls nach Nieukerk!`,
-
-            confidence: "99%",
-
-            arrival: `ca. ${r1.arrivalGeldern} Uhr`
-
-          };
-
-        } else {
-
-          r1.score = 15;
-
-          r2.score = 10;
-
-          state.recommendation = {
-
-            type: "CRITICAL_WARNING",
-
-            badge: "⚠️ KRITISCHE VERKEHRSMELDUNG",
-
-            theme: "red",
-
-            title: "Achtung: Weder Bus 63 noch Bahn RE10 machbar!",
-
-            explanation: `Bahn RE10 in Nieukerk fällt aus UND Bus 63 ist nicht erreichbar (${r1UnfeasibleMsg.replace('❌ ', '')}). Bitte private Fahrgemeinschaft oder spätere Verbindung prüfen!`,
-
-            confidence: "40%",
-
-            arrival: "Unbekannt"
-
-          };
-
-        }
-
-        return;
-
-      }
-
-
-
-      // FALL C: SB41 MASSIV VERSPÄTET (> 22 Min) - ANSCHLUSS RE10 17:23 GEFÄHRDET ODER VERPASST
-
-      if (r2.targetTrainMissed) {
-
-        if (r1Viable) {
-
-          r1.score = 99;
-
-          r2.score = 20;
-
-          state.recommendation = {
-
-            type: "ROUTE_1_SB41_DELAYED",
-
-            badge: "EMPFEHLUNG: BUS 63 (SB41 MASSIV VERSPÄTET)",
-
-            theme: "green",
-
-            title: "Bus 63 nehmen! (SB41 gefährdet Bahnanschluss in Nieukerk)",
-
-            explanation: `SB41 hat aktuell <strong class="text-rose-400">+${r2.sb41Delay} Min Verspätung</strong> (Abfahrt Boekholt erst ca. ${r2.sb41Live} Uhr, Ankunft Nieukerk ca. ${r2.arrivalNieukerk} Uhr). Dadurch wird der RE10 um 17:23 Uhr in Nieukerk <strong class="text-rose-300">akut verpasst / gefährdet</strong> (nur noch ${buffer1723} Min Puffer)! Bus 63 ist dank Lucas Transit optimal machbar und bringt dich sicher um ca. ${r1.arrivalGeldern} Uhr nach Geldern!`,
-
-            confidence: "98%",
-
-            arrival: `ca. ${r1.arrivalGeldern} Uhr`
-
-          };
-
-        } else {
-
-          r1.score = 20;
-
-          r2.score = 30;
-
-          state.recommendation = {
-
-            type: "CRITICAL_WARNING",
-
-            badge: "⚠️ AKUTE ANSCHLUSSGEFAHR",
-
-            theme: "red",
-
-            title: "Achtung: SB41 Verspätung gefährdet RE10 17:23 Uhr!",
-
-            explanation: `SB41 hat +${r2.sb41Delay} Min Verspätung (Ankunft Nieukerk erst ca. ${r2.arrivalNieukerk} Uhr). Der Anschluss an den RE10 (17:23 Uhr) ist gefährdet oder verpasst! Bus 63 scheidet ebenfalls aus (${r1UnfeasibleMsg.replace('❌ ', '')}). Strandungsrisiko in Nieukerk prüfen!`,
-
-            confidence: "50%",
-
-            arrival: "ca. 17:53 / Unklar"
-
-          };
-
-        }
-
-        return;
-
-      }
-
-
-
-      // FALL D: BUS 63 SCHEIDET AUS (Bus zu pünktlich < 3 Min ODER Lucas fährt nicht)
-
-      if (!r1Viable) {
-
-        r1.score = !lucas ? 10 : (r1.delayMin < 3 ? 20 : 5);
-
-
-
-        if (canCatchEarlier) {
-
-          // SPEED-TIPP GREIFT: 16:53 hat Verspätung und wird trotz/mit SB41 erreicht
-
-          r2.score = 95;
-
-          const transferMargin = re10EarlyDepMin - sb41ArrMin;
-
-          const sb41Info = r2.sb41Delay > 0 ? `+${r2.sb41Delay}m Verspätung (Ank. ${r2.arrivalNieukerk})` : `pünktlich (Ank. 16:59)`;
-
-          state.recommendation = {
-
-            type: "ROUTE_2_FAST",
-
-            badge: "🚀 SPEED-EMPFEHLUNG: BAHN RE10",
-
-            theme: "green",
-
-            title: "Bahn RE10 früher erreichbar! (via SB41 Straelen Boekholt ➔ Nieukerk)",
-
-            explanation: `${r1UnfeasibleMsg}.<br><strong class="text-white">🚀 Glücksfall:</strong> Feierabend um 16:30 Uhr ➔ Fußweg nach Boekholt (Eintreffen ~16:36 Uhr) ➔ SB41 (${sb41Info}). RE10 (Plan 16:53 Uhr) hat aktuell <strong>+${r2.re10Delay} Min Verspätung</strong> (Abfahrt ca. ${r2.targetDep} Uhr) und wird mit <strong>${transferMargin} Min Umsteigezeit</strong> noch erreicht! <strong>Spart ca. 24 Minuten Wartezeit</strong> gegenüber dem regulären 17:23 Uhr Zug! Express-Ankunft Geldern: <strong class="text-emerald-400">ca. ${r2.arrivalGeldern} Uhr</strong>.`,
-
-            confidence: "93%",
-
-            arrival: `ca. ${r2.arrivalGeldern} Uhr (🚀 Express)`
-
-          };
-
-        } else {
-
-          // REGULÄRER ZIELZUG: 17:23 Uhr
-
-          r2.score = 85;
-
-          const sb41Info = r2.sb41Delay > 0 ? `+${r2.sb41Delay} Min Verspätung (Abfahrt ${r2.sb41Live} Uhr, Ankunft Nieukerk ca. ${r2.arrivalNieukerk} Uhr)` : `pünktlich um 16:49 Uhr (Ankunft Nieukerk 16:59 Uhr)`;
-
-          state.recommendation = {
-
-            type: "ROUTE_2_STANDARD",
-
-            badge: "KLARE EMPFEHLUNG: BAHN RE10",
-
-            theme: "green",
-
-            title: "Bahn RE10 um 17:23 Uhr (via SB41 Straelen Boekholt ➔ Nieukerk)",
-
-            explanation: `${r1UnfeasibleMsg}.<br>Um 16:30 Uhr Feierabend am Kromsteg 29 ➔ 5–7 Min Fußweg nach Boekholt (Eintreffen ca. 16:36 Uhr). SB41 ist ${sb41Info}.<br>RE10 um 16:53 Uhr ist nicht erreichbar.<br><strong class="text-white">Reguläres Ziel:</strong> RE10 um <strong>17:23 Uhr</strong> ab Nieukerk Bf (Ankunft Geldern: <strong>ca. 17:31 Uhr</strong>) mit <strong>${buffer1723} Min entspanntem Umsteigepuffer</strong> in Nieukerk.`,
-
-            confidence: "88%",
-
-            arrival: "ca. 17:31 Uhr (Zielzug 17:23)"
-
-          };
-
-        }
-
-        return;
-
-      }
-
-
-
-      // FALL E: BUS 63 IST MACHBAR (Lucas fährt UND Bus Verspätung >= 3 Min)
-
-      // Bus 63 Ankunft Geldern: 16:58 / 16:59
-
-      if (!canCatchEarlier) {
-
-        // RE10 16:53 ist nicht erreichbar -> Ankunft Bahn erst 17:31 Uhr!
-
-        // Bus 63 ist ca. 32-33 Minuten schneller!
-
-        r1.score = 98;
-
-        r2.score = 60;
-
+      // Kompakte Benachrichtigungs-Daten für 16:25 Uhr Desktop-Alarm
+      if (r2.sb41Cancelled || r2.re10Cancelled) {
         state.recommendation = {
-
-          type: "ROUTE_1",
-
-          badge: "KLARE EMPFEHLUNG: BUS 63",
-
-          theme: "green",
-
-          title: "Bus 63: Lucas Transit GmbH ➔ Straelen Friedhof ➔ Geldern",
-
-          explanation: `Feierabend um 16:30 Uhr am Kromsteg 29. Lucas fährt heute mit dem Auto (ca. 3–4 Min ab Kromsteg 29, Eintreffen Friedhof ~16:35 Uhr) UND Bus 63 hat aktuell <strong class="text-emerald-400">+${r1.delayMin} Min Verspätung</strong> (Abfahrt ca. ${r1.liveDep} Uhr).<br><strong class="text-emerald-300">Deutlicher Zeitvorteil:</strong> Ankunft Geldern bereits um <strong>ca. ${r1.arrivalGeldern} Uhr</strong> – das ist ca. <strong>32–33 Minuten schneller</strong> als die Bahn (SB41 ${r2.sb41Delay > 0 ? '+' + r2.sb41Delay + 'm' : 'pünktlich'} ➔ Zielzug RE10 17:23 ➔ Ankunft erst 17:31 Uhr)! Keine Umstiege.`,
-
-          confidence: "97%",
-
-          arrival: `ca. ${r1.arrivalGeldern} Uhr (⚡ ~32 Min vor Bahn)`
-
+          type: r1Viable ? "ROUTE_1" : "CRITICAL_WARNING",
+          title: r1Viable ? `Bus 63 (${r1.liveDep} Uhr)` : "Störungsmeldung beachten!",
+          arrival: r1Viable ? `ca. ${r1.arrivalGeldern} Uhr` : "Unbekannt",
+          theme: "red"
         };
-
+      } else if (r1Viable) {
+        state.recommendation = {
+          type: "ROUTE_1",
+          title: `Bus 63 (${r1.liveDep} Uhr)`,
+          arrival: `ca. ${r1.arrivalGeldern} Uhr`,
+          theme: "green"
+        };
       } else {
-
-        // RE10 16:53 hat Verspätung (Speed-Tipp bei Bahn), aber Bus 63 ist immer noch schneller (ca. 16:58 vs 17:07) und ohne Umstieg!
-
-        r1.score = 95;
-
-        r2.score = 80;
-
         state.recommendation = {
-
-          type: "ROUTE_1",
-
-          badge: "KLARE EMPFEHLUNG: BUS 63",
-
-          theme: "green",
-
-          title: "Bus 63: Lucas Transit GmbH ➔ Straelen Friedhof ➔ Geldern",
-
-          explanation: `Feierabend um 16:30 Uhr am Kromsteg 29. Lucas fährt mit dem Auto UND Bus 63 hat +${r1.delayMin} Min Verspätung (Abfahrt ca. ${r1.liveDep} Uhr). Ankunft Geldern um <strong>ca. ${r1.arrivalGeldern} Uhr</strong> direkt ohne Umstieg! Selbst mit der verspäteten Bahn (Speed-Tipp Ankunft ca. ${r2.arrivalGeldern} Uhr) ist Bus 63 ca. 8–9 Minuten schneller und erfordert keine Umstiege.`,
-
-          confidence: "95%",
-
-          arrival: `ca. ${r1.arrivalGeldern} Uhr`
-
+          type: "ROUTE_2_STANDARD",
+          title: `Bahn RE10 (${r2.targetDep} Uhr)`,
+          arrival: `ca. ${r2.arrivalGeldern} Uhr`,
+          theme: "green"
         };
-
       }
-
     }
 
 
@@ -3857,14 +3287,12 @@
 
       try {
         const today = new Date();
-        // Feierabend- & Tagesfenster heute dynamisch in lokaler Zeit anlegen:
-        const dateBus63Stops = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 11, 15, 0);
-        const dateSb41 = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 14, 45, 0);
-        const dateRe10 = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 13, 30, 0);
+        // Voller Tagesverlauf ab 08:00 Uhr in lokaler Zeit (für Tages-Graph + 15–19 Uhr Tabellen):
+        const dateStart08 = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 8, 0, 0);
 
-        const bus63StopsUrl = `https://api.transitous.org/api/v1/stoptimes?stopId=de-DELFI_de:05154:35479:0:1&time=${dateBus63Stops.toISOString()}&n=80`;
-        const sb41Url = `https://api.transitous.org/api/v1/stoptimes?stopId=de-DELFI_de:05154:35477:0:1&time=${dateSb41.toISOString()}&n=60`;
-        const re10Url = `https://api.transitous.org/api/v1/stoptimes?stopId=de-DELFI_de:05154:36114:89:1&time=${dateRe10.toISOString()}&n=60`;
+        const bus63StopsUrl = `https://api.transitous.org/api/v1/stoptimes?stopId=de-DELFI_de:05154:35479:0:1&time=${dateStart08.toISOString()}&n=100`;
+        const sb41Url = `https://api.transitous.org/api/v1/stoptimes?stopId=de-DELFI_de:05154:35477:0:1&time=${dateStart08.toISOString()}&n=80`;
+        const re10Url = `https://api.transitous.org/api/v1/stoptimes?stopId=de-DELFI_de:05154:36114:89:1&time=${dateStart08.toISOString()}&n=80`;
 
         let bus63StopsData = null;
         let sb41Data = null;
@@ -3919,6 +3347,7 @@
               live: isCancelled ? "AUSFALL" : (delay > 0 ? `${liveTime} (+${delay}m)` : planTime),
               delay: isCancelled ? 999 : delay,
               cancelled: isCancelled,
+              realTime: Boolean(st.realTime),
               reason: isCancelled ? (remarksText || "Fahrtausfall gemeldet") : (delay > 0 ? `+${delay} Min Verzögerung` : "Pünktlich (Planmäßig)"),
               status: isCancelled ? "CANCEL" : (delay > 0 ? "DELAY" : "ONTIME"),
               rawDescription: remarksText,
@@ -3997,6 +3426,7 @@
               live: isCancelled ? "AUSFALL" : (delay > 0 ? `${liveTime} (+${delay}m)` : planTime),
               delay: isCancelled ? 999 : delay,
               cancelled: isCancelled,
+              realTime: Boolean(st.realTime),
               lage: isCancelled ? (remarksText || "Fahrtausfall (Ausfallmeldung VRR/NIAG)") : (delay > 0 ? `+${delay} Min Verkehrsverzögerung B58` : "Pünktlich – Freie Fahrt auf der B58"),
               status: isCancelled ? "CANCEL" : (delay > 0 ? "DELAY" : "ONTIME"),
               rawDescription: remarksText,
@@ -4090,6 +3520,7 @@
               live: isCancelled ? "AUSFALL" : (delay > 0 ? `${liveTime} (+${delay}m)` : planTime),
               delay: isCancelled ? 999 : delay,
               cancelled: isCancelled,
+              realTime: Boolean(st.realTime),
               reason: isCancelled ? (remarksText || "Fahrtausfall gemeldet (Transitous/VRR/DB)") : (delay > 0 ? `+${delay} Min Verzögerung (Live-Daten DB/VRR)` : "Pünktlich (Planmäßig)"),
               status: isCancelled ? "CANCEL" : (delay > 0 ? "DELAY" : "ONTIME"),
               rawDescription: remarksText,
@@ -4159,14 +3590,27 @@
     function getLinePool(line) {
       if (line === "re10") {
         if (state.liveRe10List && state.liveRe10List.length > 0) return state.liveRe10List;
-        return buildAfter1635FallbackList(FALLBACK_RE10_TIMES, "RE10", "Pünktlich (Regulärer Takt)");
+        return buildFallbackList(FALLBACK_RE10_TIMES, "RE10", "Pünktlich (Regulärer Takt)");
       }
       if (line === "sb41") {
         if (state.liveSb41List && state.liveSb41List.length > 0) return state.liveSb41List;
-        return buildAfter1635FallbackList(FALLBACK_SB41_TIMES, "SB41", "Pünktlich – Freie Fahrt auf der B58");
+        return buildFallbackList(FALLBACK_SB41_TIMES, "SB41", "Pünktlich – Freie Fahrt auf der B58");
       }
       if (state.liveBus63List && state.liveBus63List.length > 0) return state.liveBus63List;
-      return buildAfter1635FallbackList(FALLBACK_BUS63_TIMES, "Bus 63", "Pünktlich (Regulärer Takt)");
+      return buildFallbackList(FALLBACK_BUS63_TIMES, "Bus 63", "Pünktlich (Regulärer Takt)");
+    }
+
+    function getWindowTrips(line, minMins = 900, maxMins = 1140) {
+      const seen = new Set();
+      return getLinePool(line)
+        .filter((t) => {
+          if (!t || !t.plan || seen.has(t.plan)) return false;
+          const m = timeToMinutes(t.plan);
+          if (m < minMins || m > maxMins) return false;
+          seen.add(t.plan);
+          return true;
+        })
+        .sort((a, b) => timeToMinutes(a.plan) - timeToMinutes(b.plan));
     }
 
     function findTripForSelection(line, planTime) {
@@ -4195,14 +3639,31 @@
     }
 
     function getDefaultSelectedTrip() {
-      if (state.after1635Mode && state.after1635Data) {
-        const d = state.after1635Data;
-        if (d.winner === "BUS63" && d.nextBus63) return { line: "bus63", plan: d.nextBus63.plan, manual: false };
-        if (d.nextRe10) return { line: "re10", plan: d.nextRe10.plan, manual: false };
-        if (d.nextSb41) return { line: "sb41", plan: d.nextSb41.plan, manual: false };
-        if (d.nextBus63) return { line: "bus63", plan: d.nextBus63.plan, manual: false };
-        return null;
+      const now = getCurrentTime();
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+
+      if (nowMin >= 995) {
+        const upcomingRe10 = getWindowTrips("re10").find(
+          (t) => !t.cancelled && timeToMinutes(t.liveTime || t.plan) >= nowMin
+        );
+        const upcomingBus63 = getWindowTrips("bus63").find(
+          (t) => !t.cancelled && timeToMinutes(t.liveTime || t.plan) >= nowMin
+        );
+        if (upcomingBus63 && upcomingRe10) {
+          const busArr = timeToMinutes(upcomingBus63.liveTime || upcomingBus63.plan) + 22;
+          const re10Arr = timeToMinutes(upcomingRe10.liveTime || upcomingRe10.plan) + 8;
+          if (busArr <= re10Arr) {
+            return { line: "bus63", plan: upcomingBus63.plan, manual: false };
+          }
+        }
+        if (upcomingRe10) return { line: "re10", plan: upcomingRe10.plan, manual: false };
+        if (upcomingBus63) return { line: "bus63", plan: upcomingBus63.plan, manual: false };
+        const re10Fallback = getWindowTrips("re10");
+        if (re10Fallback.length > 0) {
+          return { line: "re10", plan: re10Fallback[re10Fallback.length - 1].plan, manual: false };
+        }
       }
+
       if (!state.route1.cancelled && state.route1.delayMin >= 3) {
         return { line: "bus63", plan: state.route1.plannedDep || "16:36", manual: false };
       }
@@ -4210,6 +3671,152 @@
         ? getRe10Item("16:53", "RE10 (82288)")
         : getRe10Item("17:23", "RE10 (82290)");
       return { line: "re10", plan: targetItem.plan, manual: false };
+    }
+
+    function renderDelayChart() {
+      const container = document.getElementById("delayChartContainer");
+      const statsEl = document.getElementById("delayChartStats");
+      if (!container) return;
+
+      const tabs = [
+        { id: "btnChartRe10", line: "re10" },
+        { id: "btnChartBus63", line: "bus63" },
+        { id: "btnChartSb41", line: "sb41" }
+      ];
+      tabs.forEach(({ id, line }) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        if (state.chartVehicle === line) {
+          btn.className = "px-2 py-1 rounded-md text-[11px] font-semibold transition-colors text-emerald-300 bg-slate-800 border border-emerald-500/40 shadow-sm";
+        } else {
+          btn.className = "px-2 py-1 rounded-md text-[11px] font-semibold transition-colors text-slate-400 hover:text-slate-200 border border-transparent";
+        }
+      });
+
+      const trips = getWindowTrips(state.chartVehicle, 480, 1140);
+      if (trips.length === 0) {
+        if (statsEl) statsEl.textContent = "08:00–19:00 Uhr • Keine Daten";
+        container.innerHTML = `<div class="h-32 flex items-center justify-center text-xs text-slate-500">Keine Fahrtdaten für 08:00–19:00 Uhr verfügbar</div>`;
+        return;
+      }
+
+      const activeTrips = trips.filter((t) => !t.cancelled);
+      const cancelCount = trips.length - activeTrips.length;
+      const delays = activeTrips.map((t) => Math.max(0, Number(t.delay ?? t.delayMin) || 0));
+      const maxDelay = delays.length ? Math.max(...delays) : 0;
+      const avgDelay = delays.length ? Math.round(delays.reduce((a, b) => a + b, 0) / delays.length) : 0;
+      const delayedCount = delays.filter((d) => d >= 3).length;
+
+      if (statsEl) {
+        const cancelTxt = cancelCount > 0 ? ` • ${cancelCount} Ausfall` : "";
+        statsEl.textContent = `${trips.length} Fahrten (08–19 Uhr) • Ø +${avgDelay}m • Max +${maxDelay}m${delayedCount > 0 ? ` • ${delayedCount}x ≥3m` : ""}${cancelTxt}`;
+      }
+
+      const w = 520;
+      const h = 135;
+      const padL = 36;
+      const padR = 14;
+      const padT = 18;
+      const padB = 22;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const baseY = padT + plotH;
+      const minT = 480;
+      const maxT = 1140;
+      const spanT = maxT - minT;
+      const yCap = 30;
+      const yMax = maxDelay > yCap ? yCap : Math.max(10, Math.ceil(maxDelay / 5) * 5);
+      const xFor = (m) => padL + ((Math.max(minT, Math.min(maxT, m)) - minT) / spanT) * plotW;
+
+      const xWinStart = xFor(900).toFixed(1);
+      const xWinW = (xFor(1140) - xFor(900)).toFixed(1);
+
+      const midVal = Math.round(yMax / 2);
+      const yMid = (baseY - (midVal / yMax) * plotH).toFixed(1);
+      const yTopLabel = maxDelay > yCap ? `+${yMax}m+` : `+${yMax}m`;
+
+      const hourTicks = [480, 600, 720, 840, 960, 1080];
+      const tickSvg = hourTicks
+        .map((m) => {
+          const x = xFor(m).toFixed(1);
+          const lbl = `${String(Math.floor(m / 60)).padStart(2, "0")}:00`;
+          return `
+            <line x1="${x}" y1="${padT}" x2="${x}" y2="${baseY}" stroke="var(--chart-grid)" stroke-width="1" stroke-dasharray="2,3" />
+            <text x="${x}" y="${h - 6}" text-anchor="middle" fill="var(--chart-text)" font-size="9" font-family="ui-monospace, SFMono-Regular, monospace">${lbl}</text>`;
+        })
+        .join("");
+
+      const now = getCurrentTime();
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+      let nowSvg = "";
+      if (nowMin >= minT && nowMin <= maxT) {
+        const nx = xFor(nowMin).toFixed(1);
+        nowSvg = `
+          <line x1="${nx}" y1="${padT - 4}" x2="${nx}" y2="${baseY}" stroke="var(--chart-now)" stroke-width="1.25" stroke-dasharray="3,2" />
+          <text x="${nx}" y="11" text-anchor="middle" fill="var(--chart-now)" font-size="8.5" font-weight="700">Jetzt</text>`;
+      }
+
+      const lineLabel = state.chartVehicle === "re10" ? "RE10" : state.chartVehicle === "bus63" ? "Bus 63" : "SB41";
+      const barW = trips.length > 22 ? 8 : 11;
+
+      const pointsSvg = trips
+        .map((t) => {
+          const m = timeToMinutes(t.plan);
+          const x = xFor(m);
+          const selected = isTripSelected(state.chartVehicle, t.plan);
+          const d = Math.max(0, Number(t.delay ?? t.delayMin) || 0);
+          const statusTitle = t.cancelled ? "Ausfall" : d > 0 ? `+${d}m (${t.liveTime || t.plan})` : `Pünktlich (${t.plan})`;
+          let shape = "";
+
+          if (t.cancelled) {
+            const cH = plotH * 0.82;
+            const cY = baseY - cH;
+            shape = `
+              <rect x="${(x - barW / 2).toFixed(1)}" y="${cY.toFixed(1)}" width="${barW}" height="${cH.toFixed(1)}" rx="2"
+                fill="var(--chart-red)" fill-opacity="${selected ? "0.42" : "0.22"}"
+                stroke="var(--chart-red)" stroke-width="${selected ? "1.8" : "1"}" stroke-dasharray="3,2" />
+              <text x="${x.toFixed(1)}" y="${(cY - 3).toFixed(1)}" text-anchor="middle" fill="var(--chart-red)" font-size="8.5" font-weight="700">✕</text>`;
+          } else if (d > 0) {
+            const clamped = Math.min(d, yMax);
+            const barH = Math.max(6, (clamped / yMax) * plotH);
+            const barY = baseY - barH;
+            const op = d >= 3 ? (selected ? "1" : "0.86") : (selected ? "0.9" : "0.6");
+            const labelEl = (d >= 3 || selected)
+              ? `<text x="${x.toFixed(1)}" y="${(barY - 3).toFixed(1)}" text-anchor="middle" fill="var(--chart-red)" font-size="8" font-weight="700">+${d}m</text>`
+              : "";
+            shape = `
+              <rect x="${(x - barW / 2).toFixed(1)}" y="${barY.toFixed(1)}" width="${barW}" height="${barH.toFixed(1)}" rx="2"
+                fill="var(--chart-red)" fill-opacity="${op}"
+                ${selected ? 'stroke="var(--text-main)" stroke-width="1.4"' : ""} />
+              ${labelEl}`;
+          } else {
+            shape = `
+              <circle cx="${x.toFixed(1)}" cy="${(baseY - 4).toFixed(1)}" r="${selected ? "5" : "3.5"}"
+                fill="var(--chart-green)" ${selected ? 'stroke="var(--text-main)" stroke-width="1.5"' : ""} />`;
+          }
+
+          return `
+            <g class="trip-clickable cursor-pointer" data-trip-line="${state.chartVehicle}" data-trip-plan="${t.plan}" role="button" tabindex="0">
+              <title>${lineLabel} ${t.plan} Uhr: ${statusTitle}</title>
+              <rect x="${(x - 8).toFixed(1)}" y="${padT}" width="16" height="${plotH}" fill="transparent" />
+              ${shape}
+            </g>`;
+        })
+        .join("");
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" class="w-full h-32 sm:h-36 select-none overflow-visible" aria-label="Verspätungs-Chart ${lineLabel}">
+          <rect x="${xWinStart}" y="${padT}" width="${xWinW}" height="${plotH}" fill="var(--chart-green)" fill-opacity="0.06" rx="2" />
+          <line x1="${padL}" y1="${padT}" x2="${w - padR}" y2="${padT}" stroke="var(--chart-grid)" stroke-width="1" />
+          <line x1="${padL}" y1="${yMid}" x2="${w - padR}" y2="${yMid}" stroke="var(--chart-grid)" stroke-width="1" stroke-dasharray="2,3" />
+          <line x1="${padL}" y1="${baseY}" x2="${w - padR}" y2="${baseY}" stroke="var(--chart-grid)" stroke-width="1.2" />
+          <text x="${padL - 5}" y="${padT + 3}" text-anchor="end" fill="var(--chart-text)" font-size="8.5" font-family="ui-monospace, SFMono-Regular, monospace">${yTopLabel}</text>
+          <text x="${padL - 5}" y="${Number(yMid) + 3}" text-anchor="end" fill="var(--chart-text)" font-size="8.5" font-family="ui-monospace, SFMono-Regular, monospace">+${midVal}m</text>
+          <text x="${padL - 5}" y="${baseY + 3}" text-anchor="end" fill="var(--chart-text)" font-size="8.5" font-family="ui-monospace, SFMono-Regular, monospace">0m</text>
+          ${tickSvg}
+          ${nowSvg}
+          ${pointsSvg}
+        </svg>`;
     }
 
     function buildTripDetail(line, planTime) {
@@ -4513,9 +4120,12 @@
       state.selectedTrip = { line, plan: String(plan).replace(/[⭐🎯]/g, "").trim(), manual: true };
       state.progressVehicle = line;
       state.progressTabClicked = false;
+      state.chartVehicle = line;
+      state.chartTabClicked = false;
       renderSelectedTripCard();
       populateMonitorTable();
       populateDetailTables();
+      renderDelayChart();
       renderProgressTimeline();
       if (scrollIfNeeded) {
         const hero = document.getElementById("heroRecommendation");
@@ -4531,8 +4141,12 @@
 
     function renderUI() {
       renderSelectedTripCard();
+      if (!state.chartTabClicked && state.selectedTrip?.line) {
+        state.chartVehicle = state.selectedTrip.line;
+      }
       populateMonitorTable();
       populateDetailTables();
+      renderDelayChart();
       renderProgressTimeline();
       renderLiveTicker();
     }
@@ -4550,220 +4164,122 @@
       if (!tbody) return;
 
       const r1 = state.route1;
-      const r2 = state.route2;
+      const re10List = getWindowTrips("re10", 900, 1140);
+      const bus63List = getWindowTrips("bus63", 900, 1140);
+      const usedBusIdx = new Set();
 
-      if (state.after1635Mode && state.after1635Data) {
-        const d = state.after1635Data;
-        const upcomingRe10 = (d.re10After || []).filter(t => timeToMinutes(t.liveTime || t.plan) >= d.refMin);
-        const upcomingBus63 = (d.bus63After || []).filter(t => timeToMinutes(t.liveTime || t.plan) >= d.refMin);
-        const rowCount = Math.min(11, Math.max(1, upcomingRe10.length, upcomingBus63.length));
+      const rows = re10List.map((reRaw) => {
+        const reMin = timeToMinutes(reRaw.plan);
+        const reHour = Math.floor(reMin / 60);
+        const reIsStar = reMin >= 16 * 60 + 45 && reMin <= 17 * 60 + 5;
+        const reIsTarget = reMin >= 17 * 60 + 15 && reMin <= 17 * 60 + 35;
 
-        let htmlRows = "";
-        let countCancelled = 0;
-        let countDelayed = 0;
+        const rePlanLabel = reIsStar ? `${reRaw.plan} ⭐` : (reIsTarget ? `${reRaw.plan} 🎯` : reRaw.plan);
+        const reDelay = reRaw.cancelled ? 999 : Math.max(0, Number(reRaw.delay) || 0);
+        const reDepStr = reRaw.liveTime || reRaw.plan;
+        const reLiveStr = reRaw.cancelled ? "AUSFALL" : (reDelay > 0 ? `${reDepStr} (+${reDelay}m)` : reDepStr);
+        const reStatus = reRaw.cancelled ? "CANCEL" : (reDelay > 0 ? "DELAY" : "ONTIME");
 
-        for (let i = 0; i < rowCount; i++) {
-          const reRaw = upcomingRe10[i];
-          const busRaw = upcomingBus63[i];
-
-          const reIsTarget = Boolean(reRaw && d.nextRe10 && reRaw.plan === d.nextRe10.plan && !reRaw.cancelled);
-          const busIsTarget = Boolean(busRaw && d.nextBus63 && busRaw.plan === d.nextBus63.plan && !busRaw.cancelled);
-
-          const reItem = reRaw
-            ? {
-                id: reRaw.id,
-                plan: reIsTarget ? `${reRaw.plan} 🎯` : reRaw.plan,
-                live: reRaw.live,
-                delay: reRaw.delay,
-                status: reRaw.status,
-                cancelled: reRaw.cancelled
-              }
-            : { id: "—", plan: "—", live: "—", delay: 0, status: "EMPTY", cancelled: false };
-
-          const busItem = busRaw
-            ? {
-                id: busRaw.id,
-                plan: busIsTarget ? `${busRaw.plan} 🎯` : busRaw.plan,
-                live: busRaw.live,
-                delay: busRaw.delay,
-                status: busRaw.status,
-                cancelled: busRaw.cancelled
-              }
-            : { id: "—", plan: "—", live: "—", delay: 0, status: "EMPTY", cancelled: false };
-
-          if (reRaw) {
-            if (reRaw.cancelled || reRaw.status === "CANCEL") countCancelled++;
-            else if (reRaw.delay >= 3) countDelayed++;
-          }
-          if (busRaw) {
-            if (busRaw.cancelled || busRaw.status === "CANCEL") countCancelled++;
-            else if (busRaw.delay >= 3) countDelayed++;
-          }
-
-          const reBadge = formatStatusBadge(reItem);
-          const busBadge = formatStatusBadge(busItem);
-          const isHighlightedRow = reIsTarget || busIsTarget;
-          const rowClass = isHighlightedRow
-            ? "bg-emerald-950/20 hover:bg-emerald-950/35 transition font-medium"
-            : "hover:bg-slate-800/40 transition";
-
-          const reCleanPlan = String(reItem.plan || "").replace(/[⭐🎯]/g, "").trim();
-          const busCleanPlan = String(busItem.plan || "").replace(/[⭐🎯]/g, "").trim();
-          const reSel = reItem.status !== "EMPTY" && isTripSelected("re10", reCleanPlan);
-          const busSel = busItem.status !== "EMPTY" && isTripSelected("bus63", busCleanPlan);
-          const reClickAttr = reItem.status !== "EMPTY" ? `data-trip-line="re10" data-trip-plan="${reCleanPlan}"` : "";
-          const busClickAttr = busItem.status !== "EMPTY" ? `data-trip-line="bus63" data-trip-plan="${busCleanPlan}"` : "";
-          const reCellExtra = `${reItem.status !== "EMPTY" ? "trip-clickable " : ""}${reSel ? "trip-cell-selected " : ""}`;
-          const busCellExtra = `${busItem.status !== "EMPTY" ? "trip-clickable " : ""}${busSel ? "trip-cell-selected " : ""}`;
-
-          const rePlanClass = reIsTarget
-            ? `col-re10 ${reCellExtra}py-2 sm:py-2.5 px-1 text-emerald-300 font-bold whitespace-nowrap`
-            : `col-re10 ${reCellExtra}py-2 sm:py-2.5 px-1 text-slate-400 whitespace-nowrap`;
-          const busPlanClass = busIsTarget
-            ? `col-bus63 ${busCellExtra}py-2 sm:py-2.5 px-1 text-emerald-300 font-bold whitespace-nowrap`
-            : `col-bus63 ${busCellExtra}py-2 sm:py-2.5 px-1 text-slate-400 whitespace-nowrap`;
-
-          htmlRows += `
-            <tr class="${rowClass}">
-              <td ${reClickAttr} class="col-re10 ${reCellExtra}py-2 sm:py-2.5 px-2 font-semibold text-slate-200 whitespace-nowrap">${reItem.id}</td>
-              <td ${reClickAttr} class="${rePlanClass}">${reItem.plan}</td>
-              <td ${reClickAttr} class="col-re10 ${reCellExtra}py-2 sm:py-2.5 px-1.5 whitespace-nowrap">${reBadge}</td>
-              <td ${busClickAttr} class="col-bus63 ${busCellExtra}py-2 sm:py-2.5 px-2 font-semibold text-slate-200 border-l border-slate-800/80 whitespace-nowrap">${busItem.id}</td>
-              <td ${busClickAttr} class="${busPlanClass}">${busItem.plan}</td>
-              <td ${busClickAttr} class="col-bus63 ${busCellExtra}py-2 sm:py-2.5 px-1.5 whitespace-nowrap">${busBadge}</td>
-            </tr>
-          `;
-        }
-
-        tbody.innerHTML = htmlRows;
-
-        if (summaryBadge) {
-          const reStr = d.nextRe10 ? (d.nextRe10.liveTime || d.nextRe10.plan) : "—";
-          const bStr = d.nextBus63 ? (d.nextBus63.liveTime || d.nextBus63.plan) : "—";
-          if (countCancelled > 0) {
-            summaryBadge.textContent = `🚨 Nach 16:35: ${countCancelled} Ausfall gemeldet • RE10: ${reStr} • Bus 63: ${bStr}`;
-            summaryBadge.className = "inline-block text-[10px] sm:text-[11px] px-2.5 py-1 rounded-md font-semibold bg-rose-950/70 text-rose-300 border border-rose-500/40";
-          } else if (!d.nextRe10 && !d.nextBus63) {
-            summaryBadge.textContent = "❌ Nach 16:35: Heute keine weiteren Fahrten mehr";
-            summaryBadge.className = "inline-block text-[10px] sm:text-[11px] px-2.5 py-1 rounded-md font-semibold bg-rose-950/70 text-rose-300 border border-rose-500/40";
-          } else {
-            const delaySuffix = countDelayed > 0 ? ` (${countDelayed} verzögert)` : "";
-            summaryBadge.textContent = `🟢 Nach 16:35 aktiv • Nächster RE10: ${reStr} • Nächster Bus 63: ${bStr}${delaySuffix}`;
-            summaryBadge.className = "inline-block text-[10px] sm:text-[11px] px-2.5 py-1 rounded-md font-semibold bg-emerald-950/70 text-emerald-300 border border-emerald-500/40";
+        let bIdx = -1;
+        for (let i = 0; i < bus63List.length; i++) {
+          if (usedBusIdx.has(i)) continue;
+          const bHour = Math.floor(timeToMinutes(bus63List[i].plan) / 60);
+          if (bHour === reHour) {
+            bIdx = i;
+            usedBusIdx.add(i);
+            break;
           }
         }
-        return;
-      }
 
-      // STRIKTE FILTERUNG: NUR FAHRTEN IN RICHTUNG GELDERN / KLEVE!
-      // Links: RE10 (Nieukerk Richtung Geldern / Kleve)
-      // Rechts: Bus 63 (Straelen Friedhof Richtung Geldern Bf)
-
-      const re10LiveStatus = r2.re10Cancelled ? "CANCEL" : (r2.canCatchEarlier ? "SPEED" : (r2.re10Delay > 0 ? "DELAY" : "ONTIME"));
-      const re10LiveText = r2.re10Cancelled ? "AUSFALL" : (r2.re10Delay > 0 ? `${addMinutesToTime("16:53", r2.re10Delay)} (+${r2.re10Delay}m)` : "16:53");
-
-      const bus63LiveStatus = r1.cancelled ? "CANCEL" : (r1.delayMin >= 3 ? "OPTIMAL" : (r1.delayMin > 0 ? "DELAY" : "ONTIME"));
-      const bus63LiveText = r1.cancelled ? "AUSFALL" : (r1.delayMin > 0 ? `${r1.liveDep} (+${r1.delayMin}m)` : (r1.liveDep || r1.plannedDep || "16:36"));
-
-      // Zielzug 17:23 Uhr Status für die kleine obere Quick-Tabelle
-      let targetTrain1723Status = "ONTIME";
-      let targetTrain1723Live = "17:23";
-      if (r2.targetTrain1723Cancelled || r2.re10Cancelled) {
-        targetTrain1723Status = "CANCEL";
-        targetTrain1723Live = "AUSFALL";
-      } else if (r2.targetTrainMissed) {
-        targetTrain1723Status = "CANCEL";
-        targetTrain1723Live = "VERPASST";
-      } else if (r2.targetTrain1723Delay > 0) {
-        targetTrain1723Status = "DELAY";
-        targetTrain1723Live = `${addMinutesToTime("17:23", r2.targetTrain1723Delay)} (+${r2.targetTrain1723Delay}m)`;
-      }
-
-      // Dynamische Abfrage ohne fiktive Ausfälle / Verspätungen (11 Fahrten für perfekte Kachelhöhe):
-      const rows = [
-        {
-          re10: getRe10Item("13:55", "RE10 (82276)"),
-          bus63: getBus63Item("11:35", "Bus 63 (35414)")
-        },
-        {
-          re10: getRe10Item("14:25", "RE10 (82278)"),
-          bus63: getBus63Item("12:35", "Bus 63 (35416)")
-        },
-        {
-          re10: getRe10Item("14:55", "RE10 (82280)"),
-          bus63: getBus63Item("13:35", "Bus 63 (35418)")
-        },
-        {
-          re10: getRe10Item("15:25", "RE10 (82282)"),
-          bus63: getBus63Item("14:35", "Bus 63 (35420)")
-        },
-        {
-          re10: getRe10Item("15:55", "RE10 (82284)"),
-          bus63: getBus63Item("15:35", "Bus 63 (35422)")
-        },
-        {
-          // 16:25 RE10: NUR AUSFALL WENN REAL VON TRANSITOUS/VRR/DB GEMELDET!
-          re10: getRe10Item("16:25", "RE10 (82286)"),
-          bus63: { id: "Bus 63 (35424)", plan: "16:36 ⭐", live: bus63LiveText, delay: r1.delayMin, status: bus63LiveStatus, cancelled: r1.cancelled }
-        },
-        {
-          re10: { id: "RE10 (82288)", plan: "16:53 ⭐", live: re10LiveText, delay: r2.re10Delay, status: re10LiveStatus, cancelled: r2.re10Cancelled },
-          bus63: getBus63Item("17:35", "Bus 63 (35426)")
-        },
-        {
-          // 17:23 UHR ZIELZUG
-          re10: { id: "RE10 (82290)", plan: "17:23 🎯", live: targetTrain1723Live, delay: r2.targetTrain1723Delay || 0, status: targetTrain1723Status, cancelled: r2.targetTrain1723Cancelled },
-          bus63: getBus63Item("18:35", "Bus 63 (35428)")
-        },
-        {
-          re10: getRe10Item("17:53", "RE10 (82292)"),
-          bus63: getBus63Item("19:35", "Bus 63 (35430)")
-        },
-        {
-          re10: getRe10Item("18:23", "RE10 (82294)"),
-          bus63: getBus63Item("20:35", "Bus 63 (35432)")
-        },
-        {
-          re10: getRe10Item("18:53", "RE10 (82296)"),
-          bus63: getBus63Item("21:35", "Bus 63 (35434)")
+        let busItem = { id: "—", plan: "—", live: "—", delay: 0, status: "EMPTY", cancelled: false };
+        if (bIdx !== -1) {
+          const bRaw = bus63List[bIdx];
+          const bMin = timeToMinutes(bRaw.plan);
+          const bIsStar = bMin >= 16 * 60 + 25 && bMin <= 16 * 60 + 45;
+          const bDelay = bRaw.cancelled ? 999 : Math.max(0, Number(bRaw.delay) || 0);
+          const bDepStr = bRaw.liveTime || bRaw.plan;
+          const bLiveStr = bRaw.cancelled ? "AUSFALL" : (bDelay > 0 ? `${bDepStr} (+${bDelay}m)` : bDepStr);
+          const bStatus = bRaw.cancelled ? "CANCEL" : (bIsStar && bDelay >= 3 ? "OPTIMAL" : (bDelay > 0 ? "DELAY" : "ONTIME"));
+          busItem = {
+            id: bRaw.id,
+            plan: bIsStar ? `${bRaw.plan} ⭐` : bRaw.plan,
+            live: bLiveStr,
+            delay: bDelay,
+            status: bStatus,
+            cancelled: Boolean(bRaw.cancelled)
+          };
         }
-      ];
+
+        return {
+          re10: {
+            id: reRaw.id,
+            plan: rePlanLabel,
+            live: reLiveStr,
+            delay: reDelay,
+            status: reStatus,
+            cancelled: Boolean(reRaw.cancelled)
+          },
+          bus63: busItem
+        };
+      });
+
+      bus63List.forEach((bRaw, i) => {
+        if (usedBusIdx.has(i)) return;
+        const bMin = timeToMinutes(bRaw.plan);
+        const bIsStar = bMin >= 16 * 60 + 25 && bMin <= 16 * 60 + 45;
+        const bDelay = bRaw.cancelled ? 999 : Math.max(0, Number(bRaw.delay) || 0);
+        const bDepStr = bRaw.liveTime || bRaw.plan;
+        const bLiveStr = bRaw.cancelled ? "AUSFALL" : (bDelay > 0 ? `${bDepStr} (+${bDelay}m)` : bDepStr);
+        rows.push({
+          re10: { id: "—", plan: "—", live: "—", delay: 0, status: "EMPTY", cancelled: false },
+          bus63: {
+            id: bRaw.id,
+            plan: bIsStar ? `${bRaw.plan} ⭐` : bRaw.plan,
+            live: bLiveStr,
+            delay: bDelay,
+            status: bRaw.cancelled ? "CANCEL" : (bIsStar && bDelay >= 3 ? "OPTIMAL" : (bDelay > 0 ? "DELAY" : "ONTIME")),
+            cancelled: Boolean(bRaw.cancelled)
+          }
+        });
+      });
 
       let htmlRows = "";
-      rows.forEach(r => {
+      rows.forEach((r) => {
         const reBadge = formatStatusBadge(r.re10);
         const busBadge = formatStatusBadge(r.bus63);
 
         const isHighlightedRow = r.re10.plan.includes("⭐") || r.re10.plan.includes("🎯") || r.bus63.plan.includes("⭐");
-        const rowClass = isHighlightedRow 
-          ? "bg-emerald-950/20 hover:bg-emerald-950/35 transition font-medium" 
+        const rowClass = isHighlightedRow
+          ? "bg-emerald-950/20 hover:bg-emerald-950/35 transition font-medium"
           : "hover:bg-slate-800/40 transition";
 
         const reCleanPlan = String(r.re10.plan || "").replace(/[⭐🎯]/g, "").trim();
         const busCleanPlan = String(r.bus63.plan || "").replace(/[⭐🎯]/g, "").trim();
-        const reSel = isTripSelected("re10", reCleanPlan);
-        const busSel = isTripSelected("bus63", busCleanPlan);
-        const reClickAttr = `data-trip-line="re10" data-trip-plan="${reCleanPlan}"`;
-        const busClickAttr = `data-trip-line="bus63" data-trip-plan="${busCleanPlan}"`;
-        const reCellExtra = `trip-clickable ${reSel ? "trip-cell-selected " : ""}`;
-        const busCellExtra = `trip-clickable ${busSel ? "trip-cell-selected " : ""}`;
+        const reValid = r.re10.status !== "EMPTY";
+        const busValid = r.bus63.status !== "EMPTY";
+        const reSel = reValid && isTripSelected("re10", reCleanPlan);
+        const busSel = busValid && isTripSelected("bus63", busCleanPlan);
+        const reClickAttr = reValid ? `data-trip-line="re10" data-trip-plan="${reCleanPlan}"` : "";
+        const busClickAttr = busValid ? `data-trip-line="bus63" data-trip-plan="${busCleanPlan}"` : "";
+        const reCellExtra = `${reValid ? "trip-clickable " : ""}${reSel ? "trip-cell-selected " : ""}`;
+        const busCellExtra = `${busValid ? "trip-clickable " : ""}${busSel ? "trip-cell-selected " : ""}`;
 
         const rePlanClass = (r.re10.plan.includes("⭐") || r.re10.plan.includes("🎯"))
-          ? `col-re10 ${reCellExtra}py-2 sm:py-2.5 px-1 text-emerald-300 font-bold whitespace-nowrap`
-          : `col-re10 ${reCellExtra}py-2 sm:py-2.5 px-1 text-slate-400 whitespace-nowrap`;
+          ? `col-re10 ${reCellExtra}py-1.5 sm:py-2 px-1 text-emerald-300 font-bold whitespace-nowrap`
+          : `col-re10 ${reCellExtra}py-1.5 sm:py-2 px-1 text-slate-400 whitespace-nowrap`;
 
         const busPlanClass = r.bus63.plan.includes("⭐")
-          ? `col-bus63 ${busCellExtra}py-2 sm:py-2.5 px-1 text-emerald-300 font-bold whitespace-nowrap`
-          : `col-bus63 ${busCellExtra}py-2 sm:py-2.5 px-1 text-slate-400 whitespace-nowrap`;
+          ? `col-bus63 ${busCellExtra}py-1.5 sm:py-2 px-1 text-emerald-300 font-bold whitespace-nowrap`
+          : `col-bus63 ${busCellExtra}py-1.5 sm:py-2 px-1 text-slate-400 whitespace-nowrap`;
 
         htmlRows += `
           <tr class="${rowClass}">
-            <td ${reClickAttr} class="col-re10 ${reCellExtra}py-2 sm:py-2.5 px-2 font-semibold text-slate-200 whitespace-nowrap">${r.re10.id}</td>
+            <td ${reClickAttr} class="col-re10 ${reCellExtra}py-1.5 sm:py-2 px-2 font-semibold text-slate-200 whitespace-nowrap">${r.re10.id}</td>
             <td ${reClickAttr} class="${rePlanClass}">${r.re10.plan}</td>
-            <td ${reClickAttr} class="col-re10 ${reCellExtra}py-2 sm:py-2.5 px-1.5 whitespace-nowrap">${reBadge}</td>
-            <td ${busClickAttr} class="col-bus63 ${busCellExtra}py-2 sm:py-2.5 px-2 font-semibold text-slate-200 border-l border-slate-800/80 whitespace-nowrap">${r.bus63.id}</td>
+            <td ${reClickAttr} class="col-re10 ${reCellExtra}py-1.5 sm:py-2 px-1.5 whitespace-nowrap">${reBadge}</td>
+            <td ${busClickAttr} class="col-bus63 ${busCellExtra}py-1.5 sm:py-2 px-2 font-semibold text-slate-200 border-l border-slate-800/80 whitespace-nowrap">${r.bus63.id}</td>
             <td ${busClickAttr} class="${busPlanClass}">${r.bus63.plan}</td>
-            <td ${busClickAttr} class="col-bus63 ${busCellExtra}py-2 sm:py-2.5 px-1.5 whitespace-nowrap">${busBadge}</td>
+            <td ${busClickAttr} class="col-bus63 ${busCellExtra}py-1.5 sm:py-2 px-1.5 whitespace-nowrap">${busBadge}</td>
           </tr>
         `;
       });
@@ -4774,12 +4290,15 @@
         let countCancelled = 0;
         let countDelayed = 0;
 
-        rows.forEach(r => {
-          if (r.re10.cancelled || r.re10.status === "CANCEL") countCancelled++;
-          else if (r.re10.delay >= 3 && r.re10.status !== "ONTIME" && r.re10.status !== "SPEED") countDelayed++;
-
-          if (r.bus63.cancelled || r.bus63.status === "CANCEL") countCancelled++;
-          else if (r.bus63.delay >= 3) countDelayed++;
+        rows.forEach((r) => {
+          if (r.re10.status !== "EMPTY") {
+            if (r.re10.cancelled || r.re10.status === "CANCEL") countCancelled++;
+            else if (r.re10.delay >= 3) countDelayed++;
+          }
+          if (r.bus63.status !== "EMPTY") {
+            if (r.bus63.cancelled || r.bus63.status === "CANCEL") countCancelled++;
+            else if (r.bus63.delay >= 3) countDelayed++;
+          }
         });
 
         const activeAlerts = extractTickerAlerts();
@@ -4789,16 +4308,16 @@
           summaryBadge.textContent = `🚨 ${acuteAlert.line}: ${acuteAlert.title}`;
           summaryBadge.className = "inline-block text-[10px] sm:text-[11px] px-2.5 py-1 rounded-md font-semibold bg-rose-950/70 text-rose-300 border border-rose-500/40";
         } else if (countCancelled > 0) {
-          summaryBadge.textContent = `🚨 Heute: ${countCancelled} ${countCancelled === 1 ? 'Ausfall' : 'Ausfälle'}, ${countDelayed} ${countDelayed === 1 ? 'Verspätung' : 'Verspätungen'} gemeldet`;
+          summaryBadge.textContent = `🚨 15–19 Uhr: ${countCancelled} ${countCancelled === 1 ? 'Ausfall' : 'Ausfälle'}, ${countDelayed} ${countDelayed === 1 ? 'Verspätung' : 'Verspätungen'} gemeldet`;
           summaryBadge.className = "inline-block text-[10px] sm:text-[11px] px-2.5 py-1 rounded-md font-semibold bg-rose-950/70 text-rose-300 border border-rose-500/40";
-        } else if (r1.delayMin >= 3) {
-          summaryBadge.textContent = `🟢 Keine Ausfälle gemeldet • Bus 63 (+${r1.delayMin}m) optimal machbar!`;
+        } else if (!r1.cancelled && r1.delayMin >= 3) {
+          summaryBadge.textContent = `🟢 15–19 Uhr: Keine Ausfälle • Bus 63 (+${r1.delayMin}m) erreichbar`;
           summaryBadge.className = "inline-block text-[10px] sm:text-[11px] px-2.5 py-1 rounded-md font-semibold bg-emerald-950/70 text-emerald-300 border border-emerald-500/40";
         } else if (countDelayed > 0) {
-          summaryBadge.textContent = `⚠️ Heute: Keine Ausfälle gemeldet • ${countDelayed} ${countDelayed === 1 ? 'Verspätung' : 'Verspätungen'} im Feierabendfenster`;
+          summaryBadge.textContent = `⚠️ 15–19 Uhr: Keine Ausfälle • ${countDelayed} ${countDelayed === 1 ? 'Verspätung' : 'Verspätungen'}`;
           summaryBadge.className = "inline-block text-[10px] sm:text-[11px] px-2.5 py-1 rounded-md font-semibold bg-rose-950/70 text-rose-300 border border-rose-500/40";
         } else {
-          summaryBadge.textContent = "🟢 Heute: Keine Ausfälle gemeldet • Regulärer Betrieb";
+          summaryBadge.textContent = "🟢 15–19 Uhr: Keine Ausfälle gemeldet • Regulärer Betrieb";
           summaryBadge.className = "inline-block text-[10px] sm:text-[11px] px-2.5 py-1 rounded-md font-semibold bg-emerald-950/70 text-emerald-300 border border-emerald-500/40";
         }
       }
@@ -4868,8 +4387,6 @@
 
       if (selectedMatch) {
         refMin = realClockRefMin;
-      } else if (state.after1635Mode && state.after1635Data) {
-        refMin = state.after1635Data.refMin - 16 * 60;
       } else if (state.scenario === "transitous_live") {
         refMin = realClockRefMin;
       } else if (typeof state.simRefMin === "number") {
@@ -4944,84 +4461,6 @@
           targetBadgeClass = themeColor === "rose"
             ? "bg-rose-950/80 text-rose-300 border border-rose-500/40"
             : "bg-emerald-950/80 text-emerald-300 border border-emerald-500/40";
-        }
-      } else if (state.after1635Mode && state.after1635Data) {
-        const d = state.after1635Data;
-        if (mode === "bus63") {
-          if (btnBus63) btnBus63.className = `${activeClass} text-emerald-300 bg-slate-800 border border-emerald-500/40 shadow-sm`;
-          vehicleIcon = "🚌";
-          vehicleLabel = "Bus 63";
-          startStationName = "Kempen Bf";
-          targetStationName = "Straelen Friedhof";
-          stops = ["Kempen Bf", "Wachtendonk", "Wankum", "Straelen Friedhof"];
-          const item = d.nextBus63;
-          if (!item) {
-            noMoreTrips = true;
-            startPlanTime = "—";
-            targetPlanTime = "—";
-          } else {
-            const pMin = timeToMinutes(item.plan) - 16 * 60;
-            startPlanTime = addMinutesToTime(item.plan, -33);
-            startMin = pMin - 33;
-            delayMin = Math.max(0, item.delay || 0);
-            endMin = pMin + delayMin;
-            targetPlanTime = item.plan;
-            targetLiveTime = item.liveTime || item.plan;
-            startActualTime = delayMin > 0 ? `${startPlanTime} (+${Math.min(2, delayMin)}m)` : startPlanTime;
-            targetBadgeText = delayMin > 0 ? `${targetLiveTime} Live (+${delayMin}m)` : `${targetLiveTime} Live (pünktlich)`;
-            targetBadgeClass = delayMin >= 5 ? "bg-rose-950/80 text-rose-300 border border-rose-500/40" : "bg-emerald-950/80 text-emerald-300 border border-emerald-500/40";
-            themeColor = delayMin >= 5 ? "rose" : "emerald";
-          }
-        } else if (mode === "re10") {
-          if (btnRe10) btnRe10.className = `${activeClass} text-emerald-300 bg-slate-800 border border-emerald-500/40 shadow-sm`;
-          vehicleIcon = "🚆";
-          vehicleLabel = "RE10";
-          startStationName = "Krefeld Hbf";
-          targetStationName = "Nieukerk (Zustieg)";
-          stops = ["Krefeld Hbf", "Kempen", "Aldekerk", "Nieukerk"];
-          const item = d.nextRe10;
-          if (!item) {
-            noMoreTrips = true;
-            startPlanTime = "—";
-            targetPlanTime = "—";
-          } else {
-            const pMin = timeToMinutes(item.plan) - 16 * 60;
-            startPlanTime = addMinutesToTime(item.plan, -28);
-            startMin = pMin - 28;
-            delayMin = Math.max(0, item.delay || 0);
-            endMin = pMin + delayMin;
-            targetPlanTime = item.plan;
-            targetLiveTime = item.liveTime || item.plan;
-            startActualTime = delayMin > 0 ? `${addMinutesToTime(startPlanTime, delayMin)} (+${delayMin}m)` : startPlanTime;
-            targetBadgeText = delayMin > 0 ? `${targetLiveTime} Live (+${delayMin}m)` : `${targetLiveTime} Live`;
-            targetBadgeClass = delayMin >= 5 ? "bg-rose-950/80 text-rose-300 border border-rose-500/40" : "bg-emerald-950/80 text-emerald-300 border border-emerald-500/40";
-            themeColor = delayMin >= 5 ? "rose" : "emerald";
-          }
-        } else if (mode === "sb41") {
-          if (btnSb41) btnSb41.className = `${activeClass} text-emerald-300 bg-slate-800 border border-emerald-500/40 shadow-sm`;
-          vehicleIcon = "🚍";
-          vehicleLabel = "SB41";
-          startStationName = "Wachtendonk / Geldern";
-          targetStationName = "Straelen Boekholt";
-          stops = ["Wachtendonk / Geldern", "Pont", "Veert", "Straelen Boekholt"];
-          const item = d.nextSb41;
-          if (!item) {
-            noMoreTrips = true;
-            startPlanTime = "—";
-            targetPlanTime = "—";
-          } else {
-            const pMin = timeToMinutes(item.plan) - 16 * 60;
-            startPlanTime = addMinutesToTime(item.plan, -18);
-            startMin = pMin - 18;
-            delayMin = Math.max(0, item.delay || 0);
-            endMin = pMin + delayMin;
-            targetPlanTime = item.plan;
-            targetLiveTime = item.liveTime || item.plan;
-            startActualTime = delayMin > 0 ? `${startPlanTime} (+${delayMin}m)` : startPlanTime;
-            targetBadgeText = delayMin > 0 ? `${targetLiveTime} Live (+${delayMin}m)` : `${targetLiveTime} Live (pünktlich)`;
-            targetBadgeClass = delayMin >= 5 ? "bg-rose-950/80 text-rose-300 border border-rose-500/40" : "bg-emerald-950/80 text-emerald-300 border border-emerald-500/40";
-            themeColor = delayMin >= 5 ? "rose" : "emerald";
-          }
         }
       } else if (mode === "bus63") {
         if (btnBus63) btnBus63.className = `${activeClass} text-emerald-300 bg-slate-800 border border-emerald-500/40 shadow-sm`;
@@ -5304,427 +4743,135 @@
         return `<span class="text-emerald-400 font-medium">pünktlich</span>`;
       }
 
-      // 1. DETAIL TABELLE 1: RE10 (Nieukerk ➔ Kleve)
+      // 1. DETAIL TABELLE 1: RE10 (Nieukerk ➔ Kleve, 15:00–19:00 Uhr)
       const tbodyRe10 = document.getElementById("detailRe10Body");
       if (tbodyRe10) {
-        if (state.after1635Mode && state.after1635Data) {
-          const d = state.after1635Data;
-          const upcomingRe10 = (d.re10After || []).filter(t => timeToMinutes(t.liveTime || t.plan) >= d.refMin).slice(0, 8);
-          if (upcomingRe10.length === 0) {
-            tbodyRe10.innerHTML = `<tr><td colspan="6" class="py-4 px-3 text-center text-slate-400 font-sans text-xs">Heute keine weiteren RE10-Fahrten nach Geldern / Kleve.</td></tr>`;
-          } else {
-            tbodyRe10.innerHTML = upcomingRe10.map(t => {
-              const isTarget = Boolean(d.nextRe10 && t.plan === d.nextRe10.plan && !t.cancelled);
-              const depStr = t.liveTime || t.plan;
-              const arrStr = t.cancelled ? "—" : addMinutesToTime(depStr, 6);
-              const planLabel = isTarget ? `${t.plan} 🎯` : t.plan;
-              const liveCell = t.cancelled ? `<span class="text-rose-400 font-bold">AUSFALL</span>` : (t.delay > 0 ? `${depStr} (+${t.delay}m)` : depStr);
-              const reasonText = t.cancelled
-                ? (t.remarksText || "Fahrtausfall gemeldet (Transitous/VRR/DB)")
-                : (t.delay > 0 ? `+${t.delay} Min Verzögerung • Ank. Geldern ${arrStr}` : `Planmäßig • Ank. Geldern ${arrStr}`);
-              const statusBadge = t.cancelled
-                ? `<span class="bg-rose-950/80 text-rose-400 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">AUSFALL 🚨</span>`
-                : (isTarget
-                  ? `<span class="bg-emerald-950/80 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded text-[10px] font-bold">NÄCHSTER ZIELZUG 🎯</span>`
-                  : (t.delay > 0
-                    ? `<span class="bg-rose-950/80 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">+${t.delay} MIN</span>`
-                    : `<span class="bg-emerald-950/80 text-emerald-400 border border-emerald-500/40 px-2 py-0.5 rounded text-[10px] font-bold">PÜNKTLICH</span>`));
-              const isSelectedRow = isTripSelected("re10", t.plan);
-              return `
-                <tr data-trip-line="re10" data-trip-plan="${t.plan}" class="trip-clickable ${isSelectedRow ? 'trip-row-selected font-semibold' : (isTarget ? 'bg-emerald-950/30 font-semibold' : 'hover:bg-slate-800/40')} transition">
-                  <td class="py-2.5 px-3 text-slate-200 whitespace-nowrap">${isTarget ? `<span class="text-emerald-300 font-bold">${t.id} 🎯</span>` : t.id}</td>
-                  <td class="py-2.5 px-2 ${isTarget ? 'text-emerald-300 font-bold' : 'text-slate-400'} whitespace-nowrap">${planLabel}</td>
-                  <td class="py-2.5 px-2 whitespace-nowrap">${liveCell}</td>
-                  <td class="py-2.5 px-2 whitespace-nowrap">${formatDelayBadge(t.delay, t.cancelled)}</td>
-                  <td class="py-2.5 px-3 text-slate-300 font-sans text-xs">${reasonText}</td>
-                  <td class="py-2.5 px-3 text-right whitespace-nowrap">${statusBadge}</td>
-                </tr>
-              `;
-            }).join("");
-          }
+        const re10Trips = getWindowTrips("re10", 900, 1140);
+        if (re10Trips.length === 0) {
+          tbodyRe10.innerHTML = `<tr><td colspan="6" class="py-4 px-3 text-center text-slate-400 font-sans text-xs">Keine RE10-Fahrten zwischen 15:00 und 19:00 Uhr verfügbar.</td></tr>`;
         } else {
-        const re10LiveTime = r2.re10Cancelled ? "AUSFALL" : (r2.re10Delay > 0 ? `${addMinutesToTime("16:53", r2.re10Delay)} (+${r2.re10Delay}m)` : "16:53");
-        let re10CurrentReason = "Pünktlich (Für Feierabend 16:30 Uhr zu früh abgefahren)";
-        let re10CurrentStatusBadge = `<span class="bg-slate-800 text-slate-300 border border-slate-700 px-2 py-0.5 rounded text-[10px] font-bold">PÜNKTLICH</span>`;
-
-        if (r2.re10Cancelled) {
-          re10CurrentReason = "Fahrtausfall gemeldet laut VRR/DB-Livemeldung (Achtung Strandungsgefahr!)";
-          re10CurrentStatusBadge = `<span class="bg-rose-950/80 text-rose-400 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">AUSFALL</span>`;
-        } else if (r2.canCatchEarlier) {
-          re10CurrentReason = "Verzögerung im Betriebsablauf – Zug noch erreichbar!";
-          re10CurrentStatusBadge = `<span class="bg-emerald-950/80 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded text-[10px] font-bold">SPEED-TIPP ⚡</span>`;
-        } else if (r2.re10Delay > 0) {
-          re10CurrentReason = `+${r2.re10Delay} Min Verzögerung laut Live-Betriebslage`;
-          re10CurrentStatusBadge = `<span class="bg-rose-950/80 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">+${r2.re10Delay} MIN</span>`;
-        }
-
-        let targetTrainStatusBadge = `<span class="bg-emerald-950/80 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded text-[10px] font-bold">ZIELZUG 🎯</span>`;
-        let targetTrainReason = "Planmäßiger Feierabend-Zielzug – Pünktlich";
-        let targetTrainTime = "17:23";
-
-        if (r2.targetTrain1723Cancelled) {
-          targetTrainStatusBadge = `<span class="bg-rose-950/80 text-rose-400 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">AUSFALL 🚨</span>`;
-          targetTrainReason = "Fahrtausfall gemeldet laut VRR/DB-Livemeldung";
-          targetTrainTime = `<span class="text-rose-400 font-bold">AUSFALL</span>`;
-        } else if (r2.targetTrainMissed) {
-          targetTrainStatusBadge = `<span class="bg-rose-950/80 text-rose-400 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">VERPASST 🚨</span>`;
-          targetTrainReason = "SB41-Verspätung verhindert Umstieg – Zug fährt vor Busankunft ab!";
-          targetTrainTime = `<span class="text-rose-400 font-bold">17:23 (Verpasst)</span>`;
-        } else if (r2.targetTrain1723Delay > 0) {
-          targetTrainStatusBadge = `<span class="bg-rose-950/80 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">+${r2.targetTrain1723Delay} MIN</span>`;
-          targetTrainReason = `+${r2.targetTrain1723Delay} Min Verzögerung laut Live-Betriebslage`;
-          targetTrainTime = `${addMinutesToTime("17:23", r2.targetTrain1723Delay)} (+${r2.targetTrain1723Delay}m)`;
-        }
-
-        const re1455 = getRe10Item("14:55", "RE10 (82280)");
-        const re1525 = getRe10Item("15:25", "RE10 (82282)");
-        const re1555 = getRe10Item("15:55", "RE10 (82284)");
-        const re1625 = getRe10Item("16:25", "RE10 (82286)");
-        const re1753 = getRe10Item("17:53", "RE10 (82292)");
-
-        const re10Rows = [
-          {
-            id: re1455.id,
-            plan: "14:55",
-            live: re1455.cancelled ? `<span class="text-rose-400 font-bold">AUSFALL</span>` : re1455.live,
-            delay: formatDelayBadge(re1455.delay, re1455.cancelled),
-            reason: re1455.cancelled ? "Fahrtausfall gemeldet (Transitous/VRR/DB)" : (re1455.delay > 0 ? `+${re1455.delay} Min Verzögerung` : "Pünktlich (Regulärer Takt)"),
-            status: re1455.cancelled ? `<span class="bg-rose-950/80 text-rose-400 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">AUSFALL</span>` : (re1455.delay > 0 ? `<span class="bg-rose-950/80 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">VERSPÄTET</span>` : `<span class="bg-emerald-950/80 text-emerald-400 border border-emerald-500/40 px-2 py-0.5 rounded text-[10px] font-bold">PÜNKTLICH</span>`)
-          },
-          {
-            id: re1525.id,
-            plan: "15:25",
-            live: re1525.cancelled ? `<span class="text-rose-400 font-bold">AUSFALL</span>` : re1525.live,
-            delay: formatDelayBadge(re1525.delay, re1525.cancelled),
-            reason: re1525.cancelled ? "Fahrtausfall gemeldet (Transitous/VRR/DB)" : (re1525.delay > 0 ? `+${re1525.delay} Min Verzögerung` : "Pünktlich (Regulärer Takt)"),
-            status: re1525.cancelled ? `<span class="bg-rose-950/80 text-rose-400 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">AUSFALL</span>` : (re1525.delay > 0 ? `<span class="bg-rose-950/80 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">VERSPÄTET</span>` : `<span class="bg-emerald-950/80 text-emerald-400 border border-emerald-500/40 px-2 py-0.5 rounded text-[10px] font-bold">PÜNKTLICH</span>`)
-          },
-          {
-            id: re1555.id,
-            plan: "15:55",
-            live: re1555.cancelled ? `<span class="text-rose-400 font-bold">AUSFALL</span>` : re1555.live,
-            delay: formatDelayBadge(re1555.delay, re1555.cancelled),
-            reason: re1555.cancelled ? "Fahrtausfall gemeldet (Transitous/VRR/DB)" : (re1555.delay > 0 ? `+${re1555.delay} Min Verzögerung` : "Pünktlich (Regulärer Takt)"),
-            status: re1555.cancelled ? `<span class="bg-rose-950/80 text-rose-400 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">AUSFALL</span>` : (re1555.delay > 0 ? `<span class="bg-rose-950/80 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">VERSPÄTET</span>` : `<span class="bg-emerald-950/80 text-emerald-400 border border-emerald-500/40 px-2 py-0.5 rounded text-[10px] font-bold">PÜNKTLICH</span>`)
-          },
-          {
-            // 16:25 RE10: DYNAMISCH & REELL! KEIN FIKTIVER AUSFALL!
-            id: re1625.id,
-            plan: "16:25",
-            live: re1625.cancelled ? `<span class="text-rose-400 font-bold">AUSFALL</span>` : re1625.live,
-            delay: formatDelayBadge(re1625.delay, re1625.cancelled),
-            reason: re1625.cancelled ? (re1625.reason || "Fahrtausfall laut VRR/DB-Livemeldung") : (re1625.delay > 0 ? `+${re1625.delay} Min Verzögerung (Live-Daten DB/VRR)` : "Pünktlich (Regulärer Takt)"),
-            status: re1625.cancelled ? `<span class="bg-rose-950/80 text-rose-400 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">AUSFALL</span>` : (re1625.delay > 0 ? `<span class="bg-rose-950/80 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">+${re1625.delay} MIN</span>` : `<span class="bg-emerald-950/80 text-emerald-400 border border-emerald-500/40 px-2 py-0.5 rounded text-[10px] font-bold">PÜNKTLICH</span>`)
-          },
-          {
-            id: `<span class="text-emerald-300 font-bold">RE10 (82288) ⚡</span>`,
-            plan: "16:53 ⭐",
-            live: re10LiveTime,
-            delay: formatDelayBadge(r2.re10Delay, r2.re10Cancelled),
-            reason: re10CurrentReason,
-            status: re10CurrentStatusBadge,
-            highlight: true
-          },
-          {
-            id: `<span class="text-emerald-300 font-bold">RE10 (82290) 🎯</span>`,
-            plan: "17:23 🎯",
-            live: targetTrainTime,
-            delay: formatDelayBadge(r2.targetTrain1723Delay || 0, r2.targetTrain1723Cancelled),
-            reason: targetTrainReason,
-            status: targetTrainStatusBadge,
-            highlight: !r2.canCatchEarlier && !r2.re10Cancelled && !r2.targetTrain1723Cancelled
-          },
-          {
-            id: re1753.id,
-            plan: "17:53",
-            live: re1753.cancelled ? `<span class="text-rose-400 font-bold">AUSFALL</span>` : re1753.live,
-            delay: formatDelayBadge(re1753.delay, re1753.cancelled),
-            reason: re1753.cancelled ? "Fahrtausfall gemeldet (Transitous/VRR/DB)" : (re1753.delay > 0 ? `+${re1753.delay} Min Verzögerung` : "Planmäßiger Folgetakt"),
-            status: `<span class="text-slate-400 text-[10px] px-2 py-0.5 font-bold">PLANMÄSSIG</span>`
-          }
-        ];
-
-        tbodyRe10.innerHTML = re10Rows.map(r => {
-          const cleanPlan = String(r.plan || "").replace(/[⭐🎯]/g, "").trim();
-          const isSelectedRow = isTripSelected("re10", cleanPlan);
-          return `
-          <tr data-trip-line="re10" data-trip-plan="${cleanPlan}" class="trip-clickable ${isSelectedRow ? 'trip-row-selected font-semibold' : (r.highlight ? 'bg-emerald-950/30 font-semibold' : 'hover:bg-slate-800/40')} transition">
-            <td class="py-2.5 px-3 text-slate-200 whitespace-nowrap">${r.id}</td>
-            <td class="py-2.5 px-2 text-slate-400 whitespace-nowrap">${r.plan}</td>
-            <td class="py-2.5 px-2 whitespace-nowrap">${r.live}</td>
-            <td class="py-2.5 px-2 whitespace-nowrap">${r.delay}</td>
-            <td class="py-2.5 px-3 text-slate-300 font-sans text-xs">${r.reason}</td>
-            <td class="py-2.5 px-3 text-right whitespace-nowrap">${r.status}</td>
-          </tr>
-        `;
-        }).join("");
+          tbodyRe10.innerHTML = re10Trips.map((t) => {
+            const pMin = timeToMinutes(t.plan);
+            const isIdeal = pMin >= 16 * 60 + 45 && pMin <= 17 * 60 + 5;
+            const isTarget = pMin >= 17 * 60 + 15 && pMin <= 17 * 60 + 35;
+            const delay = t.cancelled ? 999 : Math.max(0, Number(t.delay) || 0);
+            const depStr = t.liveTime || t.plan;
+            const arrStr = t.cancelled ? "—" : addMinutesToTime(depStr, 6);
+            const planLabel = isIdeal ? `${t.plan} ⭐` : (isTarget ? `${t.plan} 🎯` : t.plan);
+            const liveCell = t.cancelled
+              ? `<span class="text-rose-400 font-bold">AUSFALL</span>`
+              : (delay > 0 ? `${depStr} (+${delay}m)` : depStr);
+            const reasonText = t.cancelled
+              ? (t.remarksText || t.reason || "Fahrtausfall gemeldet (Transitous/VRR/DB)")
+              : (delay > 0 ? `+${delay} Min Verzögerung • Ank. Geldern ${arrStr}` : `Planmäßig • Ank. Geldern ${arrStr}`);
+            const statusBadge = t.cancelled
+              ? `<span class="bg-rose-950/80 text-rose-400 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">AUSFALL 🚨</span>`
+              : (delay > 0
+                ? `<span class="bg-rose-950/80 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">+${delay} MIN</span>`
+                : (isTarget
+                  ? `<span class="bg-emerald-950/80 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded text-[10px] font-bold">ZIELZUG 🎯</span>`
+                  : `<span class="bg-emerald-950/80 text-emerald-400 border border-emerald-500/40 px-2 py-0.5 rounded text-[10px] font-bold">PÜNKTLICH</span>`));
+            const isSelectedRow = isTripSelected("re10", t.plan);
+            const isHighlight = isIdeal || isTarget;
+            return `
+              <tr data-trip-line="re10" data-trip-plan="${t.plan}" class="trip-clickable ${isSelectedRow ? 'trip-row-selected font-semibold' : (isHighlight ? 'bg-emerald-950/25 font-semibold' : 'hover:bg-slate-800/40')} transition">
+                <td class="py-2.5 px-3 text-slate-200 whitespace-nowrap">${isHighlight ? `<span class="text-emerald-300 font-bold">${t.id}</span>` : t.id}</td>
+                <td class="py-2.5 px-2 ${isHighlight ? 'text-emerald-300 font-bold' : 'text-slate-400'} whitespace-nowrap">${planLabel}</td>
+                <td class="py-2.5 px-2 whitespace-nowrap">${liveCell}</td>
+                <td class="py-2.5 px-2 whitespace-nowrap">${formatDelayBadge(delay, t.cancelled)}</td>
+                <td class="py-2.5 px-3 text-slate-300 font-sans text-xs">${reasonText}</td>
+                <td class="py-2.5 px-3 text-right whitespace-nowrap">${statusBadge}</td>
+              </tr>
+            `;
+          }).join("");
         }
       }
 
-      // 2. DETAIL TABELLE 2: SB41 (Straelen Boekholt ➔ Nieukerk Bf)
+      // 2. DETAIL TABELLE 2: SB41 (Straelen Boekholt ➔ Nieukerk Bf, 15:00–19:00 Uhr)
       const tbodySb41 = document.getElementById("detailSb41Body");
       if (tbodySb41) {
-        if (state.after1635Mode && state.after1635Data) {
-          const d = state.after1635Data;
-          const upcomingSb41 = (d.sb41After || []).filter(t => timeToMinutes(t.liveTime || t.plan) >= d.refMin).slice(0, 8);
-          if (upcomingSb41.length === 0) {
-            tbodySb41.innerHTML = `<tr><td colspan="6" class="py-4 px-3 text-center text-slate-400 font-sans text-xs">Heute keine weiteren SB41-Fahrten nach Nieukerk Bf.</td></tr>`;
-          } else {
-            tbodySb41.innerHTML = upcomingSb41.map(t => {
-              const isTarget = Boolean(d.nextSb41 && t.plan === d.nextSb41.plan && !t.cancelled);
-              const depStr = t.liveTime || t.plan;
-              const arrNieukerkMin = timeToMinutes(depStr) + 10;
-              const arrNieukerkStr = addMinutesToTime(depStr, 10);
-              const matchingRe10 = (d.re10After || []).find(re => !re.cancelled && timeToMinutes(re.liveTime || re.plan) >= arrNieukerkMin + 2);
-              const liveCell = t.cancelled ? `<span class="text-rose-400 font-bold">AUSFALL</span>` : (t.delay > 0 ? `${depStr} (+${t.delay}m)` : depStr);
-              const connInfo = matchingRe10
-                ? `Ank. Nieukerk ${arrNieukerkStr} ➔ RE10 ${matchingRe10.liveTime || matchingRe10.plan}`
-                : `Ank. Nieukerk ${arrNieukerkStr} (Kein RE10-Anschluss mehr)`;
-              const lageText = t.cancelled
-                ? (t.remarksText || "Fahrtausfall (Ausfallmeldung am Zubringer-Bus)")
-                : (t.delay > 0 ? `+${t.delay}m B58 • ${connInfo}` : connInfo);
-              const statusBadge = t.cancelled
-                ? `<span class="bg-rose-950/80 text-rose-400 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">AUSFALL</span>`
-                : (isTarget
-                  ? `<span class="bg-emerald-950/80 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded text-[10px] font-bold">NÄCHSTER BUS 🚌</span>`
-                  : (t.delay > 0
-                    ? `<span class="bg-rose-950/80 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">+${t.delay} MIN</span>`
-                    : `<span class="bg-emerald-950/80 text-emerald-400 border border-emerald-500/40 px-2 py-0.5 rounded text-[10px] font-bold">PÜNKTLICH</span>`));
-              const isSelectedRow = isTripSelected("sb41", t.plan);
-              return `
-                <tr data-trip-line="sb41" data-trip-plan="${t.plan}" class="trip-clickable ${isSelectedRow ? 'trip-row-selected font-semibold' : (isTarget ? 'bg-emerald-950/30 font-semibold' : 'hover:bg-slate-800/40')} transition">
-                  <td class="py-2.5 px-3 text-slate-200 whitespace-nowrap">${isTarget ? `<span class="text-emerald-300 font-bold">${t.id} 🚌</span>` : t.id}</td>
-                  <td class="py-2.5 px-2 ${isTarget ? 'text-emerald-300 font-bold' : 'text-slate-400'} whitespace-nowrap">${t.plan}</td>
-                  <td class="py-2.5 px-2 whitespace-nowrap">${liveCell}</td>
-                  <td class="py-2.5 px-2 whitespace-nowrap">${formatDelayBadge(t.delay, t.cancelled)}</td>
-                  <td class="py-2.5 px-3 text-slate-300 font-sans text-xs">${lageText}</td>
-                  <td class="py-2.5 px-3 text-right whitespace-nowrap">${statusBadge}</td>
-                </tr>
-              `;
-            }).join("");
-          }
+        const sb41Trips = getWindowTrips("sb41", 900, 1140);
+        const re10All = getWindowTrips("re10", 900, 1180);
+        if (sb41Trips.length === 0) {
+          tbodySb41.innerHTML = `<tr><td colspan="6" class="py-4 px-3 text-center text-slate-400 font-sans text-xs">Keine SB41-Fahrten zwischen 15:00 und 19:00 Uhr verfügbar.</td></tr>`;
         } else {
-        const sb41LiveTime = r2.sb41Cancelled ? "AUSFALL" : (r2.sb41Delay > 0 ? `${r2.sb41Live} (+${r2.sb41Delay}m)` : (r2.sb41Planned || "16:49"));
-        let sb41CurrentLage = "Normaler Feierabendverkehr – Anschluss RE10 gesichert";
-        let sb41CurrentStatusBadge = `<span class="bg-emerald-950/80 text-emerald-400 border border-emerald-500/40 px-2 py-0.5 rounded text-[10px] font-bold">PÜNKTLICH</span>`;
-
-        if (r2.sb41Cancelled) {
-          sb41CurrentLage = "Fahrtausfall (Ausfallmeldung am Zubringer-Bus)";
-          sb41CurrentStatusBadge = `<span class="bg-rose-950/80 text-rose-400 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">AUSFALL</span>`;
-        } else if (r2.sb41Delay >= 20) {
-          sb41CurrentLage = "Massiver Stau & Unfall B58 Straelen – Anschluss RE10 17:23 Uhr verpasst!";
-          sb41CurrentStatusBadge = `<span class="bg-rose-950/80 text-rose-400 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">GEFÄHRDET 🚨</span>`;
-        } else if (r2.sb41Delay >= 5) {
-          sb41CurrentLage = `Dichter Berufsverkehr B58 Nieukerker Str. / Ankunft Nieukerk ca. ${r2.arrivalNieukerk} Uhr`;
-          sb41CurrentStatusBadge = `<span class="bg-rose-950/80 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">+${r2.sb41Delay} MIN</span>`;
-        } else if (r2.sb41Delay > 0) {
-          sb41CurrentLage = `Leichter Feierabendverkehr B58 / Ankunft Nieukerk ca. ${r2.arrivalNieukerk} Uhr`;
-          sb41CurrentStatusBadge = `<span class="bg-rose-950/80 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">+${r2.sb41Delay} MIN</span>`;
-        }
-
-        const sb1455 = getSb41Item("14:55", "SB41 (35471)");
-        const sb1525 = getSb41Item("15:25", "SB41 (35473)");
-        const sb1555 = getSb41Item("15:55", "SB41 (35475)");
-        const sb1625 = getSb41Item("16:25", "SB41 (35477)");
-        const sb1719 = getSb41Item("17:19", "SB41 (35481)");
-
-        const sb41Rows = [
-          {
-            id: sb1455.id,
-            plan: "14:55",
-            live: sb1455.cancelled ? `<span class="text-rose-400 font-bold">AUSFALL</span>` : sb1455.live,
-            delay: formatDelayBadge(sb1455.delay, sb1455.cancelled),
-            lage: sb1455.lage,
-            status: sb1455.cancelled ? `<span class="bg-rose-950/80 text-rose-400 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">AUSFALL</span>` : (sb1455.delay > 0 ? `<span class="bg-rose-950/80 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">+${sb1455.delay} MIN</span>` : `<span class="bg-emerald-950/80 text-emerald-400 border border-emerald-500/40 px-2 py-0.5 rounded text-[10px] font-bold">PÜNKTLICH</span>`)
-          },
-          {
-            id: sb1525.id,
-            plan: "15:25",
-            live: sb1525.cancelled ? `<span class="text-rose-400 font-bold">AUSFALL</span>` : sb1525.live,
-            delay: formatDelayBadge(sb1525.delay, sb1525.cancelled),
-            lage: sb1525.lage,
-            status: sb1525.cancelled ? `<span class="bg-rose-950/80 text-rose-400 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">AUSFALL</span>` : (sb1525.delay > 0 ? `<span class="bg-rose-950/80 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">+${sb1525.delay} MIN</span>` : `<span class="bg-emerald-950/80 text-emerald-400 border border-emerald-500/40 px-2 py-0.5 rounded text-[10px] font-bold">PÜNKTLICH</span>`)
-          },
-          {
-            id: sb1555.id,
-            plan: "15:55",
-            live: sb1555.cancelled ? `<span class="text-rose-400 font-bold">AUSFALL</span>` : sb1555.live,
-            delay: formatDelayBadge(sb1555.delay, sb1555.cancelled),
-            lage: sb1555.lage,
-            status: sb1555.cancelled ? `<span class="bg-rose-950/80 text-rose-400 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">AUSFALL</span>` : (sb1555.delay > 0 ? `<span class="bg-rose-950/80 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">+${sb1555.delay} MIN</span>` : `<span class="bg-emerald-950/80 text-emerald-400 border border-emerald-500/40 px-2 py-0.5 rounded text-[10px] font-bold">PÜNKTLICH</span>`)
-          },
-          {
-            id: sb1625.id,
-            plan: "16:25",
-            live: sb1625.cancelled ? `<span class="text-rose-400 font-bold">AUSFALL</span>` : sb1625.live,
-            delay: formatDelayBadge(sb1625.delay, sb1625.cancelled),
-            lage: sb1625.lage,
-            status: sb1625.cancelled ? `<span class="bg-rose-950/80 text-rose-400 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">AUSFALL</span>` : (sb1625.delay > 0 ? `<span class="bg-rose-950/80 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">+${sb1625.delay} MIN</span>` : `<span class="bg-emerald-950/80 text-emerald-400 border border-emerald-500/40 px-2 py-0.5 rounded text-[10px] font-bold">PÜNKTLICH</span>`)
-          },
-          {
-            id: `<span class="text-emerald-300 font-bold">SB41 (35479) 🚌</span>`,
-            plan: r2.sb41Planned || "16:49",
-            live: sb41LiveTime,
-            delay: formatDelayBadge(r2.sb41Delay, r2.sb41Cancelled),
-            lage: sb41CurrentLage,
-            status: sb41CurrentStatusBadge,
-            highlight: true
-          },
-          {
-            id: sb1719.id,
-            plan: "17:19",
-            live: sb1719.cancelled ? `<span class="text-rose-400 font-bold">AUSFALL</span>` : sb1719.live,
-            delay: formatDelayBadge(sb1719.delay, sb1719.cancelled),
-            lage: sb1719.lage,
-            status: `<span class="text-slate-400 text-[10px] px-2 py-0.5 font-bold">PLANMÄSSIG</span>`
-          }
-        ];
-
-        tbodySb41.innerHTML = sb41Rows.map(r => {
-          const cleanPlan = String(r.plan || "").replace(/[⭐🎯]/g, "").trim();
-          const isSelectedRow = isTripSelected("sb41", cleanPlan);
-          return `
-          <tr data-trip-line="sb41" data-trip-plan="${cleanPlan}" class="trip-clickable ${isSelectedRow ? 'trip-row-selected font-semibold' : (r.highlight ? 'bg-emerald-950/30 font-semibold' : 'hover:bg-slate-800/40')} transition">
-            <td class="py-2.5 px-3 text-slate-200 whitespace-nowrap">${r.id}</td>
-            <td class="py-2.5 px-2 text-slate-400 whitespace-nowrap">${r.plan}</td>
-            <td class="py-2.5 px-2 whitespace-nowrap">${r.live}</td>
-            <td class="py-2.5 px-2 whitespace-nowrap">${r.delay}</td>
-            <td class="py-2.5 px-3 text-slate-300 font-sans text-xs">${r.lage}</td>
-            <td class="py-2.5 px-3 text-right whitespace-nowrap">${r.status}</td>
-          </tr>
-        `;
-        }).join("");
+          tbodySb41.innerHTML = sb41Trips.map((t) => {
+            const pMin = timeToMinutes(t.plan);
+            const isKey = pMin >= 16 * 60 + 40 && pMin <= 17 * 60 + 5;
+            const delay = t.cancelled ? 999 : Math.max(0, Number(t.delay) || 0);
+            const depStr = t.liveTime || t.plan;
+            const arrNieukerkMin = timeToMinutes(depStr) + 10;
+            const arrNieukerkStr = addMinutesToTime(depStr, 10);
+            const matchingRe10 = re10All.find(re => !re.cancelled && timeToMinutes(re.liveTime || re.plan) >= arrNieukerkMin + 2);
+            const liveCell = t.cancelled
+              ? `<span class="text-rose-400 font-bold">AUSFALL</span>`
+              : (delay > 0 ? `${depStr} (+${delay}m)` : depStr);
+            const connInfo = matchingRe10
+              ? `Ank. Nieukerk ${arrNieukerkStr} ➔ RE10 ${matchingRe10.liveTime || matchingRe10.plan}`
+              : `Ank. Nieukerk ${arrNieukerkStr}`;
+            const lageText = t.cancelled
+              ? (t.remarksText || t.reason || "Fahrtausfall (Zubringer-Bus)")
+              : (delay > 0 ? `+${delay}m B58 • ${connInfo}` : connInfo);
+            const statusBadge = t.cancelled
+              ? `<span class="bg-rose-950/80 text-rose-400 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">AUSFALL 🚨</span>`
+              : (delay > 0
+                ? `<span class="bg-rose-950/80 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">+${delay} MIN</span>`
+                : `<span class="bg-emerald-950/80 text-emerald-400 border border-emerald-500/40 px-2 py-0.5 rounded text-[10px] font-bold">PÜNKTLICH</span>`);
+            const isSelectedRow = isTripSelected("sb41", t.plan);
+            return `
+              <tr data-trip-line="sb41" data-trip-plan="${t.plan}" class="trip-clickable ${isSelectedRow ? 'trip-row-selected font-semibold' : (isKey ? 'bg-emerald-950/25 font-semibold' : 'hover:bg-slate-800/40')} transition">
+                <td class="py-2.5 px-3 text-slate-200 whitespace-nowrap">${isKey ? `<span class="text-emerald-300 font-bold">${t.id}</span>` : t.id}</td>
+                <td class="py-2.5 px-2 ${isKey ? 'text-emerald-300 font-bold' : 'text-slate-400'} whitespace-nowrap">${t.plan}</td>
+                <td class="py-2.5 px-2 whitespace-nowrap">${liveCell}</td>
+                <td class="py-2.5 px-2 whitespace-nowrap">${formatDelayBadge(delay, t.cancelled)}</td>
+                <td class="py-2.5 px-3 text-slate-300 font-sans text-xs">${lageText}</td>
+                <td class="py-2.5 px-3 text-right whitespace-nowrap">${statusBadge}</td>
+              </tr>
+            `;
+          }).join("");
         }
       }
 
-      // 3. DETAIL TABELLE 3: BUS 63 (Straelen Friedhof ➔ Geldern Bf)
+      // 3. DETAIL TABELLE 3: BUS 63 (Straelen Friedhof ➔ Geldern Bf, 15:00–19:00 Uhr)
       const tbodyBus63 = document.getElementById("detailBus63Body");
       if (tbodyBus63) {
-        if (state.after1635Mode && state.after1635Data) {
-          const d = state.after1635Data;
-          const upcomingBus63 = (d.bus63After || []).filter(t => timeToMinutes(t.liveTime || t.plan) >= d.refMin).slice(0, 8);
-          if (upcomingBus63.length === 0) {
-            tbodyBus63.innerHTML = `<tr><td colspan="6" class="py-4 px-3 text-center text-slate-400 font-sans text-xs">Heute keine weiteren Bus-63-Fahrten nach Geldern Bf.</td></tr>`;
-          } else {
-            tbodyBus63.innerHTML = upcomingBus63.map(t => {
-              const isTarget = Boolean(d.nextBus63 && t.plan === d.nextBus63.plan && !t.cancelled);
-              const depStr = t.liveTime || t.plan;
-              const arrStr = t.cancelled ? "—" : addMinutesToTime(depStr, 21);
-              const waitMin = timeToMinutes(depStr) - d.refMin;
-              const reachable = Boolean(state.lucasAvailable) || waitMin >= 12;
-              const liveCell = t.cancelled ? `<span class="text-rose-400 font-bold">AUSFALL</span>` : (t.delay > 0 ? `${depStr} (+${t.delay}m)` : depStr);
-              const reasonText = t.cancelled
-                ? (t.remarksText || "Fahrtausfall (Ausfallmeldung Bus 63)")
-                : (t.delay > 0 ? `+${t.delay} Min Verzögerung • Ank. Geldern ${arrStr}` : `Planmäßig • Ank. Geldern ${arrStr}`);
-              let feasibilityHtml = `<span class="bg-emerald-950/80 text-emerald-400 border border-emerald-500/40 px-2 py-0.5 rounded text-[10px] font-bold">🟢 Machbar (Ank. ${arrStr})</span>`;
-              if (t.cancelled) {
-                feasibilityHtml = `<span class="bg-rose-950/80 text-rose-400 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">❌ AUSFALL</span>`;
-              } else if (!reachable) {
-                feasibilityHtml = `<span class="bg-rose-950/80 text-rose-400 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">❌ Ohne Auto zu knapp (nur ${waitMin}m)</span>`;
-              } else if (isTarget) {
-                feasibilityHtml = `<span class="bg-emerald-950/80 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded text-[10px] font-bold">NÄCHSTER BUS 🚌 (Ank. ${arrStr})</span>`;
-              }
-              const isSelectedRow = isTripSelected("bus63", t.plan);
-              return `
-                <tr data-trip-line="bus63" data-trip-plan="${t.plan}" class="trip-clickable ${isSelectedRow ? 'trip-row-selected font-semibold' : (isTarget ? 'bg-emerald-950/30 font-semibold' : 'hover:bg-slate-800/40')} transition">
-                  <td class="py-2.5 px-3 text-slate-200 whitespace-nowrap">${isTarget ? `<span class="text-emerald-300 font-bold">${t.id} 🚌</span>` : t.id}</td>
-                  <td class="py-2.5 px-2 ${isTarget ? 'text-emerald-300 font-bold' : 'text-slate-400'} whitespace-nowrap">${t.plan}</td>
-                  <td class="py-2.5 px-2 whitespace-nowrap">${liveCell}</td>
-                  <td class="py-2.5 px-2 whitespace-nowrap">${formatDelayBadge(t.delay, t.cancelled)}</td>
-                  <td class="py-2.5 px-3 text-slate-300 font-sans text-xs">${reasonText}</td>
-                  <td class="py-2.5 px-3 text-right whitespace-nowrap">${feasibilityHtml}</td>
-                </tr>
-              `;
-            }).join("");
-          }
+        const bus63Trips = getWindowTrips("bus63", 900, 1140);
+        if (bus63Trips.length === 0) {
+          tbodyBus63.innerHTML = `<tr><td colspan="6" class="py-4 px-3 text-center text-slate-400 font-sans text-xs">Keine Bus-63-Fahrten zwischen 15:00 und 19:00 Uhr verfügbar.</td></tr>`;
         } else {
-        const bus63LiveTime = r1.cancelled ? "AUSFALL" : (r1.delayMin > 0 ? `${r1.liveDep} (+${r1.delayMin}m)` : (r1.liveDep || r1.plannedDep || "16:36"));
-        let bus63CurrentReason = "Pünktlich – keine Verzögerungen";
-        let bus63Feasibility = `<span class="bg-rose-950/80 text-rose-400 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">❌ Ohne +3m ab 16:30 knapp</span>`;
-
-        if (r1.cancelled) {
-          bus63CurrentReason = "Fahrtausfall (Ausfallmeldung Bus 63)";
-          bus63Feasibility = `<span class="bg-rose-950/80 text-rose-400 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">❌ AUSFALL</span>`;
-        } else if (r1.delayMin >= 3) {
-          bus63CurrentReason = `Verzögerung (+${r1.delayMin}m) • ab 16:30 mit Auto erreichbar`;
-          bus63Feasibility = `<span class="bg-emerald-950/80 text-emerald-400 border border-emerald-500/40 px-2 py-0.5 rounded text-[10px] font-bold">🟢 Machbar (+${r1.delayMin}m)</span>`;
-        } else {
-          bus63CurrentReason = r1.delayMin > 0 ? `Geringe Verzögerung (+${r1.delayMin}m)` : "Pünktlich – keine Wartezeit";
-          bus63Feasibility = `<span class="bg-rose-950/80 text-rose-400 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">❌ Ohne +3m ab 16:30 knapp</span>`;
-        }
-
-        const b1236 = getBus63Item("12:36", "Bus 63 (35416)");
-        const b1336 = getBus63Item("13:36", "Bus 63 (35418)");
-        const b1436 = getBus63Item("14:36", "Bus 63 (35420)");
-        const b1536 = getBus63Item("15:36", "Bus 63 (35422)");
-        const b1736 = getBus63Item("17:36", "Bus 63 (35426)");
-
-        const bus63Rows = [
-          {
-            id: b1236.id,
-            plan: b1236.plan,
-            live: b1236.cancelled ? `<span class="text-rose-400 font-bold">AUSFALL</span>` : b1236.live,
-            delay: formatDelayBadge(b1236.delay, b1236.cancelled),
-            reason: b1236.reason || "Pünktlich (Mittagstakt)",
-            feasibility: `<span class="text-slate-500 text-[11px] font-sans">Historie (vor Feierabend)</span>`
-          },
-          {
-            id: b1336.id,
-            plan: b1336.plan,
-            live: b1336.cancelled ? `<span class="text-rose-400 font-bold">AUSFALL</span>` : b1336.live,
-            delay: formatDelayBadge(b1336.delay, b1336.cancelled),
-            reason: b1336.reason || "Pünktlich (Regulärer Takt)",
-            feasibility: `<span class="text-slate-500 text-[11px] font-sans">Historie (vor Feierabend)</span>`
-          },
-          {
-            id: b1436.id,
-            plan: b1436.plan,
-            live: b1436.cancelled ? `<span class="text-rose-400 font-bold">AUSFALL</span>` : b1436.live,
-            delay: formatDelayBadge(b1436.delay, b1436.cancelled),
-            reason: b1436.reason || "Pünktlich (Regulärer Takt)",
-            feasibility: `<span class="text-slate-500 text-[11px] font-sans">Historie (vor Feierabend)</span>`
-          },
-          {
-            id: b1536.id,
-            plan: b1536.plan,
-            live: b1536.cancelled ? `<span class="text-rose-400 font-bold">AUSFALL</span>` : b1536.live,
-            delay: formatDelayBadge(b1536.delay, b1536.cancelled),
-            reason: b1536.reason || "Pünktlich (Regulärer Takt)",
-            feasibility: `<span class="text-slate-500 text-[11px] font-sans">Historie (vor Feierabend)</span>`
-          },
-          {
-            id: `<span class="text-emerald-300 font-bold">Bus 63 (35424) ⚡</span>`,
-            plan: `${r1.plannedDep || "16:36"} ⭐`,
-            live: bus63LiveTime,
-            delay: formatDelayBadge(r1.delayMin, r1.cancelled),
-            reason: bus63CurrentReason,
-            feasibility: bus63Feasibility,
-            highlight: true
-          },
-          {
-            id: b1736.id,
-            plan: b1736.plan,
-            live: b1736.cancelled ? `<span class="text-rose-400 font-bold">AUSFALL</span>` : b1736.live,
-            delay: formatDelayBadge(b1736.delay, b1736.cancelled),
-            reason: b1736.reason || "Pünktlich (Folgefahrt)",
-            feasibility: `<span class="text-slate-400 text-[11px] font-sans">ℹ️ Folgefahrt (Ank. Geldern ${addMinutesToTime(b1736.liveTime || b1736.plan, 21)})</span>`
-          }
-        ];
-
-        tbodyBus63.innerHTML = bus63Rows.map(r => {
-          const cleanPlan = String(r.plan || "").replace(/[⭐🎯]/g, "").trim();
-          const isSelectedRow = isTripSelected("bus63", cleanPlan);
-          return `
-          <tr data-trip-line="bus63" data-trip-plan="${cleanPlan}" class="trip-clickable ${isSelectedRow ? 'trip-row-selected font-semibold' : (r.highlight ? 'bg-emerald-950/30 font-semibold' : 'hover:bg-slate-800/40')} transition">
-            <td class="py-2.5 px-3 text-slate-200 whitespace-nowrap">${r.id}</td>
-            <td class="py-2.5 px-2 text-slate-400 whitespace-nowrap">${r.plan}</td>
-            <td class="py-2.5 px-2 whitespace-nowrap">${r.live}</td>
-            <td class="py-2.5 px-2 whitespace-nowrap">${r.delay}</td>
-            <td class="py-2.5 px-3 text-slate-300 font-sans text-xs">${r.reason}</td>
-            <td class="py-2.5 px-3 text-right whitespace-nowrap">${r.feasibility}</td>
-          </tr>
-        `;
-        }).join("");
+          tbodyBus63.innerHTML = bus63Trips.map((t) => {
+            const pMin = timeToMinutes(t.plan);
+            const isStar = pMin >= 16 * 60 + 25 && pMin <= 16 * 60 + 45;
+            const delay = t.cancelled ? 999 : Math.max(0, Number(t.delay) || 0);
+            const depStr = t.liveTime || t.plan;
+            const arrStr = t.cancelled ? "—" : addMinutesToTime(depStr, 21);
+            const planLabel = isStar ? `${t.plan} ⭐` : t.plan;
+            const liveCell = t.cancelled
+              ? `<span class="text-rose-400 font-bold">AUSFALL</span>`
+              : (delay > 0 ? `${depStr} (+${delay}m)` : depStr);
+            const reasonText = t.cancelled
+              ? (t.remarksText || t.reason || "Fahrtausfall (Ausfallmeldung Bus 63)")
+              : (delay > 0 ? `+${delay} Min Verzögerung • Ank. Geldern ${arrStr}` : `Pünktlich • Ank. Geldern ${arrStr}`);
+            let statusHtml = `<span class="bg-emerald-950/80 text-emerald-400 border border-emerald-500/40 px-2 py-0.5 rounded text-[10px] font-bold">Ank. ${arrStr}</span>`;
+            if (t.cancelled) {
+              statusHtml = `<span class="bg-rose-950/80 text-rose-400 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">AUSFALL 🚨</span>`;
+            } else if (isStar && delay >= 3) {
+              statusHtml = `<span class="bg-emerald-950/80 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded text-[10px] font-bold">🟢 Machbar (+${delay}m)</span>`;
+            } else if (delay > 0) {
+              statusHtml = `<span class="bg-rose-950/80 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">+${delay}m • Ank. ${arrStr}</span>`;
+            }
+            const isSelectedRow = isTripSelected("bus63", t.plan);
+            return `
+              <tr data-trip-line="bus63" data-trip-plan="${t.plan}" class="trip-clickable ${isSelectedRow ? 'trip-row-selected font-semibold' : (isStar ? 'bg-emerald-950/25 font-semibold' : 'hover:bg-slate-800/40')} transition">
+                <td class="py-2.5 px-3 text-slate-200 whitespace-nowrap">${isStar ? `<span class="text-emerald-300 font-bold">${t.id}</span>` : t.id}</td>
+                <td class="py-2.5 px-2 ${isStar ? 'text-emerald-300 font-bold' : 'text-slate-400'} whitespace-nowrap">${planLabel}</td>
+                <td class="py-2.5 px-2 whitespace-nowrap">${liveCell}</td>
+                <td class="py-2.5 px-2 whitespace-nowrap">${formatDelayBadge(delay, t.cancelled)}</td>
+                <td class="py-2.5 px-3 text-slate-300 font-sans text-xs">${reasonText}</td>
+                <td class="py-2.5 px-3 text-right whitespace-nowrap">${statusHtml}</td>
+              </tr>
+            `;
+          }).join("");
         }
       }
     }
@@ -6083,7 +5230,7 @@
         const headerTimeEl = document.getElementById("headerTime");
         if (headerTimeEl && headerTimeEl !== liveClockEl) headerTimeEl.textContent = timeStr;
 
-        // 2. Check if transitioning across 16:00 & minute rollover in Nach 16:35 mode
+        // 2. Check if transitioning across 16:00 & minute rollover for chart/timeline
         const currentH = now.getHours();
         const currentM = now.getMinutes();
         const curTotalMin = currentH * 60 + currentM;
@@ -6098,12 +5245,15 @@
           }
           state.lastIsEarly = isEarly;
 
-          if (state.after1635Mode && state.lastRenderMinute !== null && state.lastRenderMinute !== curTotalMin) {
+          if (state.lastRenderMinute !== null && state.lastRenderMinute !== curTotalMin) {
             try {
-              computeDecision();
-              renderUI();
+              if (curTotalMin === 995 && !state.selectedTrip?.manual) {
+                renderUI();
+              } else {
+                renderDelayChart();
+              }
             } catch (e) {
-              console.error("Nach 16:35 minute rollover error:", e);
+              console.error("Minute rollover chart update error:", e);
             }
           }
           state.lastRenderMinute = curTotalMin;
@@ -6451,25 +5601,6 @@
       window.triggerPullToRefresh = executeRefresh;
     }
 
-    function setAfter1635Mode(enabled) {
-      state.after1635Mode = Boolean(enabled);
-      state.selectedTrip = null;
-      state.progressTabClicked = false;
-      const btnStd = document.getElementById("btnModeStandard");
-      const btnAfter = document.getElementById("btnModeAfter1635");
-      if (btnStd) {
-        btnStd.classList.toggle("is-active", !state.after1635Mode);
-        btnStd.setAttribute("aria-pressed", !state.after1635Mode ? "true" : "false");
-      }
-      if (btnAfter) {
-        btnAfter.classList.toggle("is-active", state.after1635Mode);
-        btnAfter.setAttribute("aria-pressed", state.after1635Mode ? "true" : "false");
-      }
-      computeDecision();
-      renderUI();
-    }
-    window.setAfter1635Mode = setAfter1635Mode;
-
     // --- 8. EVENT LISTENERS & AUTO REFRESH ---
 
     document.addEventListener("DOMContentLoaded", () => {
@@ -6478,14 +5609,20 @@
 
       updateThemeToggleIcon();
 
-      const btnModeStandard = document.getElementById("btnModeStandard");
-      const btnModeAfter1635 = document.getElementById("btnModeAfter1635");
-      if (btnModeStandard) {
-        btnModeStandard.addEventListener("click", () => setAfter1635Mode(false));
-      }
-      if (btnModeAfter1635) {
-        btnModeAfter1635.addEventListener("click", () => setAfter1635Mode(true));
-      }
+      [
+        { id: "btnChartRe10", line: "re10" },
+        { id: "btnChartBus63", line: "bus63" },
+        { id: "btnChartSb41", line: "sb41" }
+      ].forEach(({ id, line }) => {
+        const btn = document.getElementById(id);
+        if (btn) {
+          btn.addEventListener("click", () => {
+            state.chartVehicle = line;
+            state.chartTabClicked = true;
+            renderDelayChart();
+          });
+        }
+      });
 
       const btnTheme = document.getElementById("btnThemeToggle");
       if (btnTheme) {
@@ -6559,11 +5696,11 @@
 
 
 
-      // Click Delegation für interaktive Fahrtauswahl across Monitor & Detail-Tabellen
-      ["monitorTableBody", "detailRe10Body", "detailSb41Body", "detailBus63Body"].forEach(tbodyId => {
-        const tb = document.getElementById(tbodyId);
-        if (tb) {
-          tb.addEventListener("click", (e) => {
+      // Click Delegation für interaktive Fahrtauswahl across Monitor, Detail-Tabellen & Delay-Chart
+      ["monitorTableBody", "detailRe10Body", "detailSb41Body", "detailBus63Body", "delayChartContainer"].forEach(containerId => {
+        const el = document.getElementById(containerId);
+        if (el) {
+          el.addEventListener("click", (e) => {
             const target = e.target.closest("[data-trip-line][data-trip-plan]");
             if (!target) return;
             const line = target.getAttribute("data-trip-line");
@@ -6572,6 +5709,19 @@
               selectTrip(line, plan, true);
             }
           });
+          if (containerId === "delayChartContainer") {
+            el.addEventListener("keydown", (e) => {
+              if (e.key !== "Enter" && e.key !== " ") return;
+              const target = e.target.closest("[data-trip-line][data-trip-plan]");
+              if (!target) return;
+              e.preventDefault();
+              const line = target.getAttribute("data-trip-line");
+              const plan = target.getAttribute("data-trip-plan");
+              if (line && plan) {
+                selectTrip(line, plan, true);
+              }
+            });
+          }
         }
       });
 
