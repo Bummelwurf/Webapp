@@ -1713,6 +1713,11 @@
 
       .monitor-table.show-bus63 .col-bus63.border-l { border-left: none !important; }
 
+      #monitorTable.show-bus63 tr.bus63-empty-row,
+      #monitorTable.show-re10 tr.re10-empty-row {
+        display: none;
+      }
+
     }
 
     @media (min-width: 640px) {
@@ -1909,14 +1914,14 @@
 
     <!-- UPPER 2-COLUMN DASHBOARD (EMPFEHLUNG DIREKT UNTER TIMER, STÖRUNGS-TABELLE FOLGT) -->
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start lg:items-stretch">
+    <div id="upperDashboardGrid" class="flex flex-col gap-4 lg:grid lg:grid-cols-12 lg:gap-5 lg:items-stretch">
 
-      <!-- LEFT COLUMN (Desktop: 6 Spalten / 50% Breite, Mobile: Oben - Timer, Empfehlung & Live-Zulauf) -->
-      <div class="lg:col-span-6 flex flex-col space-y-4">
+      <!-- LEFT COLUMN (Desktop: 6 Spalten; Mobile: via contents + order sortiert) -->
+      <div class="contents lg:col-span-6 lg:flex lg:flex-col lg:gap-4">
 
-        <!-- BLOCK 1: FEIERABEND-TIMER -->
+        <!-- BLOCK 1: FEIERABEND-TIMER (außerhalb 08:00–16:30 ausgeblendet) -->
 
-        <div class="glass-card p-5 border-slate-800/80 bg-slate-900/70 flex flex-col justify-between">
+        <div id="feierabendTimerCard" class="glass-card p-5 border-slate-800/80 bg-slate-900/70 flex flex-col justify-between order-1 lg:order-none">
 
           <div class="flex items-center justify-between text-xs mb-2">
 
@@ -1945,7 +1950,7 @@
         </div>
 
         <!-- BLOCK 2: FAHRT-DETAIL-KACHEL (AUSGEWÄHLTE FAHRT & DB NAVIGATOR) -->
-        <div id="heroRecommendation" data-id="heroCard" class="glass-card p-5 sm:p-6 border-2 border-emerald-500/40 bg-slate-900/75 flex-1 flex flex-col justify-between shadow-lg transition-all duration-300">
+        <div id="heroRecommendation" data-id="heroCard" class="glass-card p-5 sm:p-6 border-2 border-emerald-500/40 bg-slate-900/75 flex-1 flex flex-col justify-between shadow-lg transition-all duration-300 order-2 lg:order-none">
 
           <div class="space-y-3">
             <!-- Zeile 1: Linien-Badge, Status & Tipp -->
@@ -1986,15 +1991,15 @@
               <span>🚆 RE10 ab Nieukerk</span>
               <span>🏁 Geldern Bf</span>
             </div>
-            <button id="recActionButton" type="button" class="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition active:scale-95 shrink-0 cursor-pointer flex items-center justify-center gap-2">
+            <a id="recActionButton" href="https://www.bahn.de/buchung/fahrplan/suche" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition active:scale-95 shrink-0 cursor-pointer flex items-center justify-center gap-2 no-underline">
               🚆 In DB Navigator öffnen
-            </button>
+            </a>
           </div>
 
         </div>
 
-        <!-- BLOCK 3: LIVE-ZULAUF-ZEITSTRAHL (PROGRESS BAR) - NUN DIREKT UNTER EMPFEHLUNG -->
-        <div id="liveProgressModule" class="glass-card p-4 sm:p-5 border border-slate-700/80 bg-slate-900/80 shadow-md">
+        <!-- BLOCK 3: LIVE-ZULAUF-ZEITSTRAHL (PROGRESS BAR) -->
+        <div id="liveProgressModule" class="glass-card p-4 sm:p-5 border border-slate-700/80 bg-slate-900/80 shadow-md order-5 lg:order-none">
 
           <!-- Top Row: Title, Subtitle & Segmented Control -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3 pb-3 border-b border-slate-800/80">
@@ -2082,11 +2087,11 @@
 
       </div>
 
-      <!-- RIGHT COLUMN (Desktop: Graph oben + Monitor 15-19 Uhr unten; Mobile: Graph sichtbar, Monitor ausgeblendet) -->
-      <div class="lg:col-span-6 flex flex-col space-y-4 h-full">
+      <!-- RIGHT COLUMN (Desktop: Graph oben + Monitor unten; Mobile: order-3 Graph, order-4 Monitor) -->
+      <div class="contents lg:col-span-6 lg:flex lg:flex-col lg:gap-4 lg:h-full">
 
         <!-- BLOCK 2A: VERSPÄTUNGEN HEUTE (TAGES-GRAPH 08:00–19:00) -->
-        <div id="delayChartCard" class="glass-card p-4 sm:p-5 border-slate-800/80 bg-slate-900/75 shadow-md">
+        <div id="delayChartCard" class="glass-card p-4 sm:p-5 border-slate-800/80 bg-slate-900/75 shadow-md order-3 lg:order-none">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div class="min-w-0">
               <h3 class="text-sm font-bold text-white tracking-tight flex items-center space-x-2">
@@ -2118,9 +2123,9 @@
           </div>
         </div>
 
-        <!-- BLOCK 2B: RE10 & BUS 63 MONITOR (15:00–19:00, DESKTOP ONLY) -->
+        <!-- BLOCK 2B: RE10 & BUS 63 MONITOR (15:00–19:00) -->
 
-        <div id="monitorCard" class="hidden lg:flex glass-card p-4 sm:p-5 border-slate-800/80 bg-slate-900/70 flex-1 flex-col justify-between">
+        <div id="monitorCard" class="flex glass-card p-4 sm:p-5 border-slate-800/80 bg-slate-900/70 flex-1 flex-col justify-between order-4 lg:order-none">
 
           <div class="flex-1 flex flex-col min-h-0">
 
@@ -3886,6 +3891,8 @@
           stepsHtml,
           dbOrigin: "Nieukerk",
           dbDest: "Geldern",
+          dbOriginKey: "nieukerk",
+          dbDestKey: "geldern",
           dbTime: addMinutesToTime(plan, -1)
         };
       }
@@ -3938,6 +3945,8 @@
           stepsHtml,
           dbOrigin: "Straelen Boekholt",
           dbDest: "Geldern Bahnhof",
+          dbOriginKey: "boekholt",
+          dbDestKey: "geldern",
           dbTime: addMinutesToTime(plan, -1)
         };
       }
@@ -3984,22 +3993,52 @@
         stepsHtml,
         dbOrigin: "Straelen Friedhof",
         dbDest: "Geldern Bahnhof",
+        dbOriginKey: "friedhof",
+        dbDestKey: "geldern",
         dbTime: addMinutesToTime(plan, -1)
       };
     }
+
+    const DB_STATIONS = {
+      nieukerk: {
+        name: "Nieukerk",
+        extId: "8004433",
+        id: "A=1@O=Nieukerk@X=6375590@Y=51458084@U=81@L=8004433@p=1796669738@i=U×008015027@"
+      },
+      geldern: {
+        name: "Geldern",
+        extId: "8002222",
+        id: "A=1@O=Geldern@X=6319336@Y=51513287@U=81@L=8002222@p=1796669738@i=U×008015025@"
+      },
+      boekholt: {
+        name: "Boekholt, Straelen",
+        extId: "250389",
+        id: "A=1@O=Boekholt, Straelen@X=6285959@Y=51443198@U=81@L=250389@p=1796669738@"
+      },
+      friedhof: {
+        name: "Friedhof, Straelen",
+        extId: "250391",
+        id: "A=1@O=Friedhof, Straelen@X=6268313@Y=51445625@U=81@L=250391@p=1796669738@"
+      }
+    };
 
     function buildDbNavigatorLinks(detail) {
       const now = getCurrentTime();
       const dd = String(now.getDate()).padStart(2, "0");
       const mm = String(now.getMonth() + 1).padStart(2, "0");
       const yyyy = String(now.getFullYear());
-      const dateDe = `${dd}.${mm}.${yyyy}`;
       const isoDate = `${yyyy}-${mm}-${dd}`;
-      const depTime = detail.dbTime || "16:30";
+      const depTime = (detail && detail.dbTime) || "16:30";
 
-      const appUrl = `dbnavigator://query?S=${encodeURIComponent(detail.dbOrigin)}&Z=${encodeURIComponent(detail.dbDest)}&date=${encodeURIComponent(dateDe)}&time=${encodeURIComponent(depTime)}&start=1`;
-      const webUrl = `https://www.bahn.de/buchung/fahrplan/suche#sts=true&so=${encodeURIComponent(detail.dbOrigin)}&zo=${encodeURIComponent(detail.dbDest)}&hd=${isoDate}T${depTime}:00&hza=D`;
-      return { appUrl, webUrl };
+      const originText = String((detail && detail.dbOrigin) || "");
+      const fallbackOriginKey = originText.includes("Boekholt")
+        ? "boekholt"
+        : (originText.includes("Friedhof") ? "friedhof" : "nieukerk");
+      const orig = DB_STATIONS[(detail && detail.dbOriginKey) || fallbackOriginKey] || DB_STATIONS.nieukerk;
+      const dest = DB_STATIONS[(detail && detail.dbDestKey) || "geldern"] || DB_STATIONS.geldern;
+
+      const webUrl = `https://www.bahn.de/buchung/fahrplan/suche#sts=true&so=${encodeURIComponent(orig.name)}&zo=${encodeURIComponent(dest.name)}&kl=2&r=13:16:KLASSENLOS:1&soid=${encodeURIComponent(orig.id)}&zoid=${encodeURIComponent(dest.id)}&sot=ST&zot=ST&soei=${orig.extId}&zoei=${dest.extId}&hd=${isoDate}T${depTime}:00&hza=D&hz=%5B%5D&ar=false&s=true&d=false&vm=00,01,02,03,04,05,06,07,08,09&fm=false&bp=false&dlt=false&nfv=false&dltv=false`;
+      return { appUrl: webUrl, webUrl };
     }
     window.buildDbNavigatorLinks = buildDbNavigatorLinks;
 
@@ -4036,7 +4075,7 @@
 
       if (!active) {
         if (hero) {
-          hero.className = "glass-card p-5 sm:p-6 border-2 border-slate-700/80 bg-slate-900/75 flex-1 flex flex-col justify-between shadow-lg transition-all duration-300";
+          hero.className = "glass-card p-5 sm:p-6 border-2 border-slate-700/80 bg-slate-900/75 flex-1 flex flex-col justify-between shadow-lg transition-all duration-300 order-2 lg:order-none";
         }
         if (badgeEl) badgeEl.className = "px-2.5 py-1 rounded-full text-xs font-bold tracking-wide uppercase bg-slate-800 text-slate-300 border border-slate-700 flex items-center space-x-1.5 shadow-sm";
         if (badgeDotEl) badgeDotEl.className = "w-2 h-2 rounded-full bg-slate-400";
@@ -4054,8 +4093,8 @@
         if (factsEl) factsEl.innerHTML = `<div class="text-slate-400">Bitte morgen ab 08:00 Uhr wieder prüfen.</div>`;
         if (stepsEl) stepsEl.innerHTML = "";
         if (btnAction) {
-          btnAction.disabled = true;
           btnAction.classList.add("hidden");
+          btnAction.removeAttribute("href");
           btnAction.removeAttribute("data-db-app-url");
           btnAction.removeAttribute("data-db-web-url");
         }
@@ -4068,8 +4107,8 @@
 
       if (hero) {
         hero.className = isAlert
-          ? "glass-card p-5 sm:p-6 border-2 border-rose-500/50 bg-gradient-to-br from-slate-900/95 via-slate-900/75 to-rose-950/30 flex-1 flex flex-col justify-between shadow-lg transition-all duration-300"
-          : "glass-card p-5 sm:p-6 border-2 border-emerald-500/50 bg-gradient-to-br from-slate-900/95 via-slate-900/75 to-slate-950 flex-1 flex flex-col justify-between shadow-lg transition-all duration-300";
+          ? "glass-card p-5 sm:p-6 border-2 border-rose-500/50 bg-gradient-to-br from-slate-900/95 via-slate-900/75 to-rose-950/30 flex-1 flex flex-col justify-between shadow-lg transition-all duration-300 order-2 lg:order-none"
+          : "glass-card p-5 sm:p-6 border-2 border-emerald-500/50 bg-gradient-to-br from-slate-900/95 via-slate-900/75 to-slate-950 flex-1 flex flex-col justify-between shadow-lg transition-all duration-300 order-2 lg:order-none";
       }
       if (badgeEl) {
         badgeEl.className = isAlert
@@ -4107,8 +4146,8 @@
         stepsEl.innerHTML = detail.stepsHtml;
       }
       if (btnAction) {
-        btnAction.disabled = false;
-        btnAction.className = "w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition active:scale-95 shrink-0 cursor-pointer flex items-center justify-center gap-2";
+        btnAction.href = links.webUrl;
+        btnAction.className = "w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition active:scale-95 shrink-0 cursor-pointer flex items-center justify-center gap-2 no-underline";
         btnAction.textContent = "🚆 In DB Navigator öffnen";
         btnAction.setAttribute("data-db-app-url", links.appUrl);
         btnAction.setAttribute("data-db-web-url", links.webUrl);
@@ -4257,6 +4296,8 @@
         const busCleanPlan = String(r.bus63.plan || "").replace(/[⭐🎯]/g, "").trim();
         const reValid = r.re10.status !== "EMPTY";
         const busValid = r.bus63.status !== "EMPTY";
+        const emptyRowClasses = `${!reValid ? "re10-empty-row " : ""}${!busValid ? "bus63-empty-row " : ""}`;
+        const rowClassFinal = `${emptyRowClasses}${rowClass}`;
         const reSel = reValid && isTripSelected("re10", reCleanPlan);
         const busSel = busValid && isTripSelected("bus63", busCleanPlan);
         const reClickAttr = reValid ? `data-trip-line="re10" data-trip-plan="${reCleanPlan}"` : "";
@@ -4273,7 +4314,7 @@
           : `col-bus63 ${busCellExtra}py-1.5 sm:py-2 px-1 text-slate-400 whitespace-nowrap`;
 
         htmlRows += `
-          <tr class="${rowClass}">
+          <tr class="${rowClassFinal}">
             <td ${reClickAttr} class="col-re10 ${reCellExtra}py-1.5 sm:py-2 px-2 font-semibold text-slate-200 whitespace-nowrap">${r.re10.id}</td>
             <td ${reClickAttr} class="${rePlanClass}">${r.re10.plan}</td>
             <td ${reClickAttr} class="col-re10 ${reCellExtra}py-1.5 sm:py-2 px-1.5 whitespace-nowrap">${reBadge}</td>
@@ -5268,7 +5309,8 @@
           }
         }
 
-        // 4. Update Countdown Display
+        // 4. Update Countdown Display & Auto-Hide Feierabend-Timer outside 08:00–16:30
+        const timerCard = document.getElementById("feierabendTimerCard");
         const countEl = document.getElementById("countdownDisplay") || document.getElementById("countdownTimer");
         const titleEl = document.getElementById("countdownTitle");
         if (!countEl || !titleEl) return;
@@ -5280,6 +5322,10 @@
         const isWorkHours = currentSeconds >= 28800 && currentSeconds < 59400;
 
         if (isWorkHours) {
+          if (timerCard) {
+            timerCard.hidden = false;
+            timerCard.classList.remove("hidden");
+          }
           // Countdown von 08:00 bis 16:30 Uhr
           const diffSec = 59400 - currentSeconds;
           const hours = Math.floor(diffSec / 3600);
@@ -5307,8 +5353,11 @@
             }
           }
         } else {
-          // Nach 16:30 Uhr (also zwischen 16:30 Uhr und 08:00 Uhr am nächsten Morgen):
-          // Keine Zähler, keine negativen Zahlen, sondern einfach fett: Feierabend!
+          // Nach 16:30 Uhr (bis 08:00 Uhr): Feierabend-Timer komplett ausblenden
+          if (timerCard) {
+            timerCard.hidden = true;
+            timerCard.classList.add("hidden");
+          }
           countEl.textContent = "Feierabend!";
           countEl.className = "hero-countdown text-4xl sm:text-5xl font-extrabold text-emerald-400 tracking-tight mt-1";
           titleEl.textContent = "Feierabend!";
@@ -5820,25 +5869,6 @@
           state.progressTabClicked = true;
 
           renderProgressTimeline();
-
-        });
-
-      }
-
-
-
-// Hero Card Action Button (DB Navigator Deep Link)
-
-      const btnAction = document.getElementById("recActionButton");
-
-      if (btnAction) {
-
-        btnAction.addEventListener("click", () => {
-
-          const active = state.selectedTrip || getDefaultSelectedTrip();
-          if (active) {
-            openTripInDbNavigator(buildTripDetail(active.line, active.plan));
-          }
 
         });
 
