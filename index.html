@@ -1012,6 +1012,26 @@
       background-color: #15803d !important;
     }
 
+    /* Interactive Trip Table Selection */
+    .trip-clickable {
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .trip-row-selected {
+      background-color: rgba(16, 185, 129, 0.16) !important;
+      box-shadow: inset 3px 0 0 #10b981;
+    }
+    .trip-cell-selected {
+      background-color: rgba(16, 185, 129, 0.18) !important;
+    }
+    html.light .trip-row-selected {
+      background-color: #DCFCE7 !important;
+      box-shadow: inset 3px 0 0 #16A34A;
+    }
+    html.light .trip-cell-selected {
+      background-color: #DCFCE7 !important;
+    }
+
     /* Mode Toggle (16:30 | Nach 16:35) */
     #modeToggleGroup {
       background-color: rgba(30, 41, 59, 0.9);
@@ -1958,97 +1978,52 @@
 
         </div>
 
-        <!-- BLOCK 2: EMPFEHLUNGSFENSTER (HERO-EMPFEHLUNGSBOX INKLUSIVE LUCAS-TRANSIT-TOGGLE) -->
-        <div class="flex flex-col space-y-3">
+        <!-- BLOCK 2: FAHRT-DETAIL-KACHEL (AUSGEWÄHLTE FAHRT & DB NAVIGATOR) -->
+        <div id="heroRecommendation" data-id="heroCard" class="glass-card p-5 sm:p-6 border-2 border-emerald-500/40 bg-slate-900/75 flex-1 flex flex-col justify-between shadow-lg transition-all duration-300">
 
-        <!-- 1. LUCAS TRANSIT GMBH TOGGLE ("Lucas kann mich mitnehmen") -->
-          <div class="glass-card p-3.5 sm:p-4 border-slate-800 bg-slate-900/80 shadow-md">
-            <div class="flex items-center justify-between gap-3">
-              <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
-                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-lg sm:text-xl shrink-0">
-                  🚗
-                </div>
-                <div class="min-w-0">
-                  <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                    <span class="text-white font-bold text-xs sm:text-sm tracking-tight">Lucas Transit</span>
-                    <span id="lucasStatusPill" class="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                      Aktiv (Lucas fährt)
-                    </span>
-                  </div>
-                  <div class="text-[11px] text-slate-400 font-medium mt-0.5">
-                    Lucas kann mich mitnehmen
-                  </div>
-                </div>
-              </div>
-
-              <!-- Edler nativer iOS-Switch (48x28px, 22px thumb) -->
-              <div class="flex items-center shrink-0">
-                <label class="ios-switch-container" title="Lucas Transit: Lucas kann mich mitnehmen umschalten">
-                  <input type="checkbox" id="chkLucasTransit" class="sr-only ios-switch-input" checked>
-                  <div class="ios-switch-track"></div>
-                  <span class="ml-2 text-xs font-semibold text-slate-200 hidden sm:inline" id="chkLucasLabel">Mitfahrt</span>
-                </label>
-              </div>
-            </div>
-          </div>
-
-          <!-- 2. GROSSE HERO-EMPFEHLUNGS-KARTE -->
-
-        <div id="heroRecommendation" data-id="heroCard" class="glass-card p-5 sm:p-6 border border-slate-700/80 bg-slate-900/70 flex-1 flex flex-col justify-center shadow-lg transition-all duration-300 hero-early">
-
-          <!-- 2.A MINIMALISTISCHE STATUSBOX VOR 16:00 UHR -->
-          <div id="heroEarlyView" class="py-6 px-4 flex flex-col items-center justify-center text-center my-auto space-y-2">
-            <h2 id="heroEarlyTitle" class="text-xl sm:text-2xl font-bold text-slate-100 tracking-tight">
-              ⏳ Noch zu früh für Empfehlung
-            </h2>
-            <p id="heroEarlyNotice" class="text-xs sm:text-sm text-slate-400 font-medium">
-              Aktiv ab 16:00 Uhr
-            </p>
-          </div>
-
-          <!-- 2.B DYNAMISCHE FAHRTEMPFEHLUNG AB 16:00 UHR -->
-          <div id="heroActiveView" class="flex-1 flex flex-col justify-between hidden">
-            <div>
-              <!-- Zeile 1: Oben: Badge & Zuverlässigkeit -->
-              <div class="flex flex-wrap items-center space-x-2.5 mb-2">
-                <span id="recBadgePill" class="px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase bg-emerald-950/70 text-emerald-300 border border-emerald-500/40 flex items-center space-x-1.5 shadow-sm">
-                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                  <span id="recBadgeText">KLARE EMPFEHLUNG: BAHN RE10</span>
+          <div class="space-y-3">
+            <!-- Zeile 1: Linien-Badge, Status & Tipp -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="tripDetailBadge" class="px-2.5 py-1 rounded-full text-xs font-bold tracking-wide uppercase bg-emerald-950/70 text-emerald-300 border border-emerald-500/40 flex items-center space-x-1.5 shadow-sm">
+                  <span id="tripDetailBadgeDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  <span id="tripDetailBadgeText">🚆 RE10</span>
                 </span>
-                <span id="recConfidence" class="text-xs text-slate-400 font-mono">Zuverlässigkeit: 88%</span>
+                <span id="tripDetailStatusPill" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono">
+                  Pünktlich
+                </span>
               </div>
+              <span id="tripDetailHint" class="text-[11px] text-slate-400 font-medium">
+                Fahrt in Tabelle antippen
+              </span>
+            </div>
 
-              <!-- Zeile 2: Ankunft Geldern -->
-              <div id="recSpeedComparison" class="text-xs sm:text-sm font-bold text-emerald-400 font-mono mb-2">
-                Ankunft Geldern: ca. 17:31 Uhr (Zielzug 17:23)
-              </div>
-
-              <!-- Großer Titel (Bahn RE10 / Bus 63) -->
-              <h2 id="recTitle" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-2">
-                Bahn RE10
+            <!-- Zeile 2: Haupttitel & Subtitel -->
+            <div>
+              <h2 id="tripDetailTitle" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight">
+                17:25 Uhr • Nieukerk ➔ Geldern
               </h2>
-
-              <!-- Status-Zeile mit rotem X -->
-              <div id="recStatusLine" class="text-xs sm:text-sm font-semibold text-rose-400 mb-2 flex items-center space-x-1.5">
-                <span id="recStatusIcon">❌</span>
-                <span id="recStatusText">Bus 63 zu pünktlich</span>
+              <div id="tripDetailSub" class="text-xs sm:text-sm font-semibold text-emerald-400 font-mono mt-1">
+                Plan 17:25 (pünktlich) • Ank. Geldern ca. 17:31
               </div>
             </div>
 
-            <!-- Fußleiste der Karte: Unten links Etappen-Icons, Unten rechts Aktionsbutton -->
-            <div class="mt-4 pt-3 border-t border-slate-800/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
-              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-300" id="recSummaryPills">
-                <span>🚶 Fußweg Boekholt (~5–7 Min)</span>
-                <span>🚌 SB41 ➔ Nieukerk</span>
-                <span>🚆 Bahn RE10 nach Geldern</span>
-              </div>
-              <button id="recActionButton" class="w-full sm:w-auto min-h-[44px] px-4 py-3 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition active:scale-95 shrink-0 cursor-pointer flex items-center justify-center">
-                Um 16:25 Uhr zu Fuß nach Boekholt gehen
-              </button>
+            <!-- Zeile 3: Kompakte Fakten zur ausgewählten Fahrt -->
+            <div id="tripDetailFacts" class="space-y-1.5 text-xs text-slate-300 pt-1">
+              <!-- Dynamisch über renderSelectedTripCard() -->
             </div>
           </div>
 
-        </div>
+          <!-- Fußleiste: Etappen + DB Navigator Button -->
+          <div class="mt-4 pt-3 border-t border-slate-800/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
+            <div id="tripDetailSteps" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-300">
+              <span>🚆 RE10 ab Nieukerk</span>
+              <span>🏁 Geldern Bf</span>
+            </div>
+            <button id="recActionButton" type="button" class="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition active:scale-95 shrink-0 cursor-pointer flex items-center justify-center gap-2">
+              🚆 In DB Navigator öffnen
+            </button>
+          </div>
 
         </div>
 
@@ -2503,7 +2478,7 @@
 
               </div>
 
-              <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">Fahrten ab Friedhof mit dynamischer Machbarkeitsprüfung für Lucas Transit GmbH Auto</p>
+              <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">Fahrten ab Straelen Friedhof ➔ Geldern Bf (Antippen für Details &amp; DB Navigator)</p>
 
             </div>
 
@@ -2541,7 +2516,7 @@
 
                 <th class="py-3 px-3">Verspätungsgrund / Lage</th>
 
-                <th class="py-3 px-3 text-right">Machbarkeits-Hinweis für Lucas Transit</th>
+                <th class="py-3 px-3 text-right">Status / Hinweis</th>
 
               </tr>
 
@@ -2799,11 +2774,15 @@
 
       audioUnlocked: false,
 
-      lucasAvailable: true, // "Lucas Transit GmbH möglich"
+      lucasAvailable: true, // Immer true (Toggle entfernt)
 
       after1635Mode: false,
 
       after1635Data: null,
+
+      selectedTrip: null,
+
+      progressTabClicked: false,
 
       lastRenderMinute: null,
 
@@ -4171,173 +4150,398 @@
       }
     }
 
-    // --- 5. RENDER UI ---
+    // --- 5. SELECTED-TRIP DETAIL ENGINE & DB NAVIGATOR DEEP LINKS ---
+
+    const FALLBACK_SB41_TIMES = ["14:55", "15:25", "15:55", "16:25", "16:49", "17:19", "17:49", "18:19", "18:49", "19:49", "20:49", "21:49", "22:49"];
+    const FALLBACK_RE10_TIMES = ["13:55", "14:25", "14:55", "15:25", "15:55", "16:25", "16:55", "17:25", "17:55", "18:25", "18:55", "19:25", "19:55", "20:25", "20:55", "21:25", "21:55"];
+    const FALLBACK_BUS63_TIMES = ["11:36", "12:36", "13:36", "14:36", "15:36", "16:36", "17:36", "18:36", "19:36", "20:36", "21:36", "22:36", "23:36"];
+
+    function getLinePool(line) {
+      if (line === "re10") {
+        if (state.liveRe10List && state.liveRe10List.length > 0) return state.liveRe10List;
+        return buildAfter1635FallbackList(FALLBACK_RE10_TIMES, "RE10", "Pünktlich (Regulärer Takt)");
+      }
+      if (line === "sb41") {
+        if (state.liveSb41List && state.liveSb41List.length > 0) return state.liveSb41List;
+        return buildAfter1635FallbackList(FALLBACK_SB41_TIMES, "SB41", "Pünktlich – Freie Fahrt auf der B58");
+      }
+      if (state.liveBus63List && state.liveBus63List.length > 0) return state.liveBus63List;
+      return buildAfter1635FallbackList(FALLBACK_BUS63_TIMES, "Bus 63", "Pünktlich (Regulärer Takt)");
+    }
+
+    function findTripForSelection(line, planTime) {
+      const targetMin = timeToMinutes(planTime);
+      const pool = getLinePool(line);
+      let match = pool.find(t => t.plan === planTime);
+      if (!match) {
+        match = pool.find(t => Math.abs(timeToMinutes(t.plan) - targetMin) <= 6);
+      }
+      if (match) {
+        return {
+          ...match,
+          liveTime: match.liveTime || match.plan
+        };
+      }
+      if (line === "re10") {
+        const fb = getRe10Item(planTime, "RE10");
+        return { ...fb, liveTime: fb.liveTime || fb.plan };
+      }
+      if (line === "sb41") {
+        const fb = getSb41Item(planTime, "SB41");
+        return { ...fb, liveTime: fb.liveTime || fb.plan };
+      }
+      const fb = getBus63Item(planTime, "Bus 63");
+      return { ...fb, liveTime: fb.liveTime || fb.plan };
+    }
+
+    function getDefaultSelectedTrip() {
+      if (state.after1635Mode && state.after1635Data) {
+        const d = state.after1635Data;
+        if (d.winner === "BUS63" && d.nextBus63) return { line: "bus63", plan: d.nextBus63.plan, manual: false };
+        if (d.nextRe10) return { line: "re10", plan: d.nextRe10.plan, manual: false };
+        if (d.nextSb41) return { line: "sb41", plan: d.nextSb41.plan, manual: false };
+        if (d.nextBus63) return { line: "bus63", plan: d.nextBus63.plan, manual: false };
+        return null;
+      }
+      if (!state.route1.cancelled && state.route1.delayMin >= 3) {
+        return { line: "bus63", plan: state.route1.plannedDep || "16:36", manual: false };
+      }
+      const targetItem = state.route2.canCatchEarlier
+        ? getRe10Item("16:53", "RE10 (82288)")
+        : getRe10Item("17:23", "RE10 (82290)");
+      return { line: "re10", plan: targetItem.plan, manual: false };
+    }
+
+    function buildTripDetail(line, planTime) {
+      const item = findTripForSelection(line, planTime);
+      const plan = item.plan || planTime;
+      const liveTime = item.liveTime || plan;
+      const cancelled = Boolean(item.cancelled);
+      const delay = cancelled ? 999 : Math.max(0, item.delay || 0);
+      const isAlert = cancelled || delay > 0;
+      const statusPillText = cancelled ? "AUSFALL" : (delay > 0 ? `+${delay}m Verspätung` : "Pünktlich");
+      const facts = [];
+
+      if (line === "re10") {
+        const arrGeldern = cancelled ? "AUSFALL" : addMinutesToTime(liveTime, 6);
+        const sub = cancelled
+          ? `Plan ${plan} • Fahrt fällt aus`
+          : (delay > 0
+            ? `Plan ${plan} ➔ Live ${liveTime} (+${delay}m) • Ank. Geldern ca. ${arrGeldern}`
+            : `Plan ${plan} (pünktlich) • Ank. Geldern ca. ${arrGeldern}`);
+
+        const re10LiveMin = timeToMinutes(liveTime);
+        const sbPool = getLinePool("sb41");
+        let feeder = null;
+        for (let i = 0; i < sbPool.length; i++) {
+          const sb = sbPool[i];
+          if (sb.cancelled) continue;
+          const sbDep = sb.liveTime || sb.plan;
+          const sbArrMin = timeToMinutes(sbDep) + 10;
+          const buf = re10LiveMin - sbArrMin;
+          if (buf >= 2 && buf <= 45) {
+            feeder = { sbDep, sbArr: addMinutesToTime(sbDep, 10), buf };
+          }
+        }
+        if (feeder) {
+          facts.push(`🚍 Zubringer: SB41 ab Boekholt ${feeder.sbDep} ➔ Nieukerk ${feeder.sbArr} (${feeder.buf}m Puffer)`);
+        }
+        if (item.track) {
+          facts.push(`🛤️ Gleis ${item.track} • Fahrzeit ~6 Min`);
+        } else {
+          facts.push(`🚆 Direkt Nieukerk Bf ➔ Geldern Bf (~6 Min)`);
+        }
+        const extraRemark = (item.remarksText || "").trim();
+        if (extraRemark) {
+          facts.push(`ℹ️ ${extraRemark}`);
+        } else if (cancelled) {
+          facts.push(`🚨 ${item.reason || "Fahrtausfall gemeldet (Transitous/VRR/DB)"}`);
+        } else if (delay > 0) {
+          facts.push(`⏱️ ${item.reason || `+${delay} Min Verzögerung gemeldet`}`);
+        }
+
+        const stepsHtml = feeder
+          ? `<span>🚍 SB41 (${feeder.sbDep})</span><span>🚆 RE10 ab Nieukerk (${liveTime})</span><span>🏁 Geldern Bf (ca. ${arrGeldern})</span>`
+          : `<span>🚆 RE10 ab Nieukerk (${liveTime})</span><span>🏁 Geldern Bf (ca. ${arrGeldern})</span>`;
+
+        return {
+          line,
+          plan,
+          liveTime,
+          delay,
+          cancelled,
+          isAlert,
+          statusPillText,
+          badgeText: `🚆 ${item.id || "RE10"}`,
+          title: `${liveTime} Uhr • Nieukerk ➔ Geldern`,
+          sub,
+          facts,
+          stepsHtml,
+          dbOrigin: "Nieukerk",
+          dbDest: "Geldern",
+          dbTime: addMinutesToTime(plan, -1)
+        };
+      }
+
+      if (line === "sb41") {
+        const arrNieukerk = cancelled ? "AUSFALL" : addMinutesToTime(liveTime, 10);
+        const sub = cancelled
+          ? `Plan ${plan} • Fahrt fällt aus`
+          : (delay > 0
+            ? `Plan ${plan} ➔ Live ${liveTime} (+${delay}m) • Ank. Nieukerk ca. ${arrNieukerk}`
+            : `Plan ${plan} (pünktlich) • Ank. Nieukerk ca. ${arrNieukerk}`);
+
+        const sbArrMin = timeToMinutes(liveTime) + 10;
+        const rePool = getLinePool("re10");
+        const matchingRe = rePool.find(re => !re.cancelled && timeToMinutes(re.liveTime || re.plan) >= sbArrMin + 2) || null;
+        let connReDep = null;
+        if (matchingRe) {
+          connReDep = matchingRe.liveTime || matchingRe.plan;
+          const connReLiveMin = timeToMinutes(connReDep);
+          const connReArr = addMinutesToTime(connReDep, 6);
+          facts.push(`🚆 Anschluss: RE10 ${connReDep} ➔ Geldern ${connReArr} (${connReLiveMin - sbArrMin}m Puffer)`);
+        } else {
+          facts.push(`⚠️ Kein direkter RE10-Anschluss mehr`);
+        }
+        facts.push(`🚶 Fußweg ab Kromsteg 29 ~5–7 Min • Fahrzeit ~10 Min`);
+        const extraRemark = (item.remarksText || "").trim();
+        if (extraRemark) {
+          facts.push(`ℹ️ ${extraRemark}`);
+        } else if (cancelled) {
+          facts.push(`🚨 ${item.lage || "Fahrtausfall am Zubringer gemeldet"}`);
+        } else if (delay > 0) {
+          facts.push(`⏱️ ${item.lage || `+${delay} Min Verzögerung B58`}`);
+        }
+
+        const stepsHtml = `<span>🚶 Boekholt</span><span>🚍 SB41 (${liveTime}) ➔ Nieukerk (${arrNieukerk})</span>` +
+          (connReDep ? `<span>🚆 RE10 (${connReDep}) ➔ Geldern</span>` : "");
+
+        return {
+          line,
+          plan,
+          liveTime,
+          delay,
+          cancelled,
+          isAlert,
+          statusPillText,
+          badgeText: `🚍 ${item.id || "SB41"}`,
+          title: `${liveTime} Uhr • Boekholt ➔ Nieukerk`,
+          sub,
+          facts,
+          stepsHtml,
+          dbOrigin: "Straelen Boekholt",
+          dbDest: "Geldern Bahnhof",
+          dbTime: addMinutesToTime(plan, -1)
+        };
+      }
+
+      // Bus 63
+      const arrGeldern = cancelled ? "AUSFALL" : addMinutesToTime(liveTime, 21);
+      const sub = cancelled
+        ? `Plan ${plan} • Fahrt fällt aus`
+        : (delay > 0
+          ? `Plan ${plan} ➔ Live ${liveTime} (+${delay}m) • Ank. Geldern ca. ${arrGeldern}`
+          : `Plan ${plan} (pünktlich) • Ank. Geldern ca. ${arrGeldern}`);
+
+      facts.push(`🚌 Direktverbindung Straelen Friedhof ➔ Geldern Bf (~21 Min, kein Umstieg)`);
+      if (Math.abs(timeToMinutes(plan) - timeToMinutes("16:36")) <= 6) {
+        if (delay >= 3 && !cancelled) {
+          facts.push(`🟢 Ab 16:30 mit Auto erreichbar (+${delay}m)`);
+        } else {
+          facts.push(`⚠️ Bei 16:30 Feierabend knapp ohne +3m Verspätung`);
+        }
+      }
+      const extraRemark = (item.remarksText || "").trim();
+      if (extraRemark) {
+        facts.push(`ℹ️ ${extraRemark}`);
+      } else if (cancelled) {
+        facts.push(`🚨 ${item.reason || "Fahrtausfall gemeldet"}`);
+      } else if (delay > 0) {
+        facts.push(`⏱️ ${item.reason || `+${delay} Min Verzögerung gemeldet`}`);
+      }
+
+      const stepsHtml = `<span>🚌 Bus 63 ab Friedhof (${liveTime})</span><span>🏁 Geldern Bf (ca. ${arrGeldern})</span>`;
+
+      return {
+        line: "bus63",
+        plan,
+        liveTime,
+        delay,
+        cancelled,
+        isAlert,
+        statusPillText,
+        badgeText: `🚌 ${item.id || "Bus 63"}`,
+        title: `${liveTime} Uhr • Friedhof ➔ Geldern`,
+        sub,
+        facts,
+        stepsHtml,
+        dbOrigin: "Straelen Friedhof",
+        dbDest: "Geldern Bahnhof",
+        dbTime: addMinutesToTime(plan, -1)
+      };
+    }
+
+    function buildDbNavigatorLinks(detail) {
+      const now = getCurrentTime();
+      const dd = String(now.getDate()).padStart(2, "0");
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const yyyy = String(now.getFullYear());
+      const dateDe = `${dd}.${mm}.${yyyy}`;
+      const isoDate = `${yyyy}-${mm}-${dd}`;
+      const depTime = detail.dbTime || "16:30";
+
+      const appUrl = `dbnavigator://query?S=${encodeURIComponent(detail.dbOrigin)}&Z=${encodeURIComponent(detail.dbDest)}&date=${encodeURIComponent(dateDe)}&time=${encodeURIComponent(depTime)}&start=1`;
+      const webUrl = `https://www.bahn.de/buchung/fahrplan/suche#sts=true&so=${encodeURIComponent(detail.dbOrigin)}&zo=${encodeURIComponent(detail.dbDest)}&hd=${isoDate}T${depTime}:00&hza=D`;
+      return { appUrl, webUrl };
+    }
+    window.buildDbNavigatorLinks = buildDbNavigatorLinks;
+
+    function openTripInDbNavigator(detail) {
+      if (!detail) return;
+      const links = buildDbNavigatorLinks(detail);
+      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+        window.location.href = links.appUrl;
+      } else {
+        window.open(links.webUrl, "_blank", "noopener,noreferrer");
+      }
+    }
+
+    function renderSelectedTripCard() {
+      const hero = document.getElementById("heroRecommendation");
+      const badgeEl = document.getElementById("tripDetailBadge");
+      const badgeDotEl = document.getElementById("tripDetailBadgeDot");
+      const badgeTextEl = document.getElementById("tripDetailBadgeText");
+      const statusPillEl = document.getElementById("tripDetailStatusPill");
+      const hintEl = document.getElementById("tripDetailHint");
+      const titleEl = document.getElementById("tripDetailTitle");
+      const subEl = document.getElementById("tripDetailSub");
+      const factsEl = document.getElementById("tripDetailFacts");
+      const stepsEl = document.getElementById("tripDetailSteps");
+      const btnAction = document.getElementById("recActionButton");
+
+      const active = (state.selectedTrip && state.selectedTrip.manual)
+        ? state.selectedTrip
+        : getDefaultSelectedTrip();
+      state.selectedTrip = active;
+      if (active && !active.manual && !state.progressTabClicked) {
+        state.progressVehicle = active.line;
+      }
+
+      if (!active) {
+        if (hero) {
+          hero.className = "glass-card p-5 sm:p-6 border-2 border-slate-700/80 bg-slate-900/75 flex-1 flex flex-col justify-between shadow-lg transition-all duration-300";
+        }
+        if (badgeEl) badgeEl.className = "px-2.5 py-1 rounded-full text-xs font-bold tracking-wide uppercase bg-slate-800 text-slate-300 border border-slate-700 flex items-center space-x-1.5 shadow-sm";
+        if (badgeDotEl) badgeDotEl.className = "w-2 h-2 rounded-full bg-slate-400";
+        if (badgeTextEl) badgeTextEl.textContent = "⏳ Betriebsschluss";
+        if (statusPillEl) {
+          statusPillEl.className = "px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700 font-mono";
+          statusPillEl.textContent = "Keine Fahrt";
+        }
+        if (hintEl) hintEl.textContent = "Heute keine Verbindung mehr";
+        if (titleEl) titleEl.textContent = "Keine weitere Fahrt heute";
+        if (subEl) {
+          subEl.className = "text-xs sm:text-sm font-semibold text-slate-400 font-mono mt-1";
+          subEl.textContent = "Alle heutigen Fahrten nach Geldern sind bereits abgefahren.";
+        }
+        if (factsEl) factsEl.innerHTML = `<div class="text-slate-400">Bitte morgen ab 08:00 Uhr wieder prüfen.</div>`;
+        if (stepsEl) stepsEl.innerHTML = "";
+        if (btnAction) {
+          btnAction.disabled = true;
+          btnAction.classList.add("hidden");
+          btnAction.removeAttribute("data-db-app-url");
+          btnAction.removeAttribute("data-db-web-url");
+        }
+        return;
+      }
+
+      const detail = buildTripDetail(active.line, active.plan);
+      const links = buildDbNavigatorLinks(detail);
+      const isAlert = detail.isAlert;
+
+      if (hero) {
+        hero.className = isAlert
+          ? "glass-card p-5 sm:p-6 border-2 border-rose-500/50 bg-gradient-to-br from-slate-900/95 via-slate-900/75 to-rose-950/30 flex-1 flex flex-col justify-between shadow-lg transition-all duration-300"
+          : "glass-card p-5 sm:p-6 border-2 border-emerald-500/50 bg-gradient-to-br from-slate-900/95 via-slate-900/75 to-slate-950 flex-1 flex flex-col justify-between shadow-lg transition-all duration-300";
+      }
+      if (badgeEl) {
+        badgeEl.className = isAlert
+          ? "px-2.5 py-1 rounded-full text-xs font-bold tracking-wide uppercase bg-rose-950/70 text-rose-300 border border-rose-500/40 flex items-center space-x-1.5 shadow-sm"
+          : "px-2.5 py-1 rounded-full text-xs font-bold tracking-wide uppercase bg-emerald-950/70 text-emerald-300 border border-emerald-500/40 flex items-center space-x-1.5 shadow-sm";
+      }
+      if (badgeDotEl) {
+        badgeDotEl.className = isAlert ? "w-2 h-2 rounded-full bg-rose-400" : "w-2 h-2 rounded-full bg-emerald-400";
+      }
+      if (badgeTextEl) badgeTextEl.textContent = detail.badgeText;
+
+      if (statusPillEl) {
+        statusPillEl.className = isAlert
+          ? "px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30 font-mono"
+          : "px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono";
+        statusPillEl.textContent = detail.statusPillText;
+      }
+
+      if (hintEl) {
+        hintEl.textContent = active.manual ? "Ausgewählt • Tabelle antippen zum Wechseln" : "Standard-Auswahl • Fahrt in Tabelle antippen";
+      }
+      if (titleEl) titleEl.textContent = detail.title;
+      if (subEl) {
+        subEl.className = isAlert
+          ? "text-xs sm:text-sm font-semibold text-rose-400 font-mono mt-1"
+          : "text-xs sm:text-sm font-semibold text-emerald-400 font-mono mt-1";
+        subEl.textContent = detail.sub;
+      }
+      if (factsEl) {
+        factsEl.innerHTML = detail.facts
+          .map(f => `<div class="leading-snug text-slate-300">${f}</div>`)
+          .join("");
+      }
+      if (stepsEl) {
+        stepsEl.innerHTML = detail.stepsHtml;
+      }
+      if (btnAction) {
+        btnAction.disabled = false;
+        btnAction.className = "w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition active:scale-95 shrink-0 cursor-pointer flex items-center justify-center gap-2";
+        btnAction.textContent = "🚆 In DB Navigator öffnen";
+        btnAction.setAttribute("data-db-app-url", links.appUrl);
+        btnAction.setAttribute("data-db-web-url", links.webUrl);
+      }
+    }
+
+    function selectTrip(line, plan, scrollIfNeeded = false) {
+      if (!line || !plan || plan === "—") return;
+      state.selectedTrip = { line, plan: String(plan).replace(/[⭐🎯]/g, "").trim(), manual: true };
+      state.progressVehicle = line;
+      state.progressTabClicked = false;
+      renderSelectedTripCard();
+      populateMonitorTable();
+      populateDetailTables();
+      renderProgressTimeline();
+      if (scrollIfNeeded) {
+        const hero = document.getElementById("heroRecommendation");
+        if (hero) {
+          const r = hero.getBoundingClientRect();
+          if (r.top < 50 || r.bottom > window.innerHeight) {
+            hero.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        }
+      }
+    }
+    window.selectTrip = selectTrip;
 
     function renderUI() {
-      const r1 = state.route1;
-      const r2 = state.route2;
-      const rec = state.recommendation;
-
-      // UPDATE "LUCAS TRANSIT GMBH" STATUS
-      const chkLucas = document.getElementById("chkLucasTransit");
-      if (chkLucas) chkLucas.checked = state.lucasAvailable;
-      const lucasPill = document.getElementById("lucasStatusPill");
-      const lucasSub = document.getElementById("chkLucasSub");
-      if (lucasPill) {
-        if (state.lucasAvailable) {
-          lucasPill.className = "text-[10px] px-2.5 py-0.5 rounded-full font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
-          lucasPill.textContent = "Fahrgemeinschaft AKTIV";
-          if (lucasSub) lucasSub.textContent = "Bus 63 via Auto verfügbar";
-        } else {
-          lucasPill.className = "text-[10px] px-2.5 py-0.5 rounded-full font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30";
-          lucasPill.textContent = "Lucas fährt heute nicht";
-          if (lucasSub) lucasSub.textContent = "Friedhof ohne Auto nicht erreichbar";
-        }
-      }
-
-      // RECOMMENDATION HERO CARD
-      const hero = document.getElementById("heroRecommendation");
-      const heroEarlyView = document.getElementById("heroEarlyView");
-      const heroActiveView = document.getElementById("heroActiveView");
-      const recBadgePill = document.getElementById("recBadgePill");
-      const recBadgeText = document.getElementById("recBadgeText");
-      const recConfidence = document.getElementById("recConfidence");
-      const recSpeed = document.getElementById("recSpeedComparison");
-      const recTitle = document.getElementById("recTitle");
-      const recAction = document.getElementById("recActionButton");
-      const recSummaryPills = document.getElementById("recSummaryPills");
-      const recStatusLine = document.getElementById("recStatusLine");
-      const recStatusIcon = document.getElementById("recStatusIcon");
-      const recStatusText = document.getElementById("recStatusText");
-
-      // Check if time is before 16:00 Uhr (ignored when Nach 16:35 mode is active)
-      const now = getCurrentTime();
-      const isEarly = !state.after1635Mode && now.getHours() < 16;
-
-      if (isEarly) {
-        // Vor 16:00 Uhr: Minimalistische Statusbox mit dezenter grauer Umrandung
-        if (hero) {
-          hero.classList.add("hero-early");
-          hero.className = "glass-card p-5 sm:p-6 border border-slate-700/80 bg-slate-900/70 flex-1 flex flex-col justify-center items-center shadow-md transition-all duration-300 hero-early";
-        }
-        if (heroEarlyView) heroEarlyView.classList.remove("hidden");
-        if (heroActiveView) heroActiveView.classList.add("hidden");
-      } else {
-        // Ab 16:00 Uhr oder Nach 16:35 Modus: Dynamische Empfehlungslogik
-        if (hero) hero.classList.remove("hero-early");
-        if (heroEarlyView) heroEarlyView.classList.add("hidden");
-        if (heroActiveView) heroActiveView.classList.remove("hidden");
-
-        if (recConfidence) recConfidence.textContent = `Zuverlässigkeit: ${rec.confidence}`;
-
-        if (state.after1635Mode) {
-          const isRed = rec.theme === "red";
-          if (hero) {
-            hero.className = isRed
-              ? "glass-card p-5 sm:p-6 border-2 border-rose-500/50 bg-gradient-to-br from-slate-900/95 via-slate-900/70 to-rose-950/30 flex-1 flex flex-col justify-between shadow-lg transition-all duration-300"
-              : "glass-card p-5 sm:p-6 border-2 border-emerald-500/50 bg-gradient-to-br from-slate-900/95 via-slate-900/70 to-slate-950 flex-1 flex flex-col justify-between shadow-lg transition-all duration-300";
-          }
-          if (recBadgePill) {
-            recBadgePill.className = isRed
-              ? "px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase bg-rose-950/70 text-rose-300 border border-rose-500/40 flex items-center space-x-1.5 shadow-sm"
-              : "px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase bg-emerald-950/70 text-emerald-300 border border-emerald-500/40 flex items-center space-x-1.5 shadow-sm";
-          }
-          if (recBadgeText) recBadgeText.textContent = rec.badge;
-          if (recSpeed) {
-            recSpeed.className = isRed ? "text-xs sm:text-sm font-bold text-rose-400 font-mono mb-2" : "text-xs sm:text-sm font-bold text-emerald-400 font-mono mb-2";
-            recSpeed.textContent = isRed ? rec.arrival : `Ankunft Geldern: ${rec.arrival}`;
-          }
-          if (recTitle) recTitle.textContent = rec.title;
-          if (recStatusLine) {
-            const useRoseStatus = isRed || rec.statusIcon === "❌";
-            recStatusLine.className = useRoseStatus
-              ? "text-xs sm:text-sm font-semibold text-rose-400 mb-2 flex items-center space-x-1.5"
-              : "text-xs sm:text-sm font-semibold text-emerald-400 mb-2 flex items-center space-x-1.5";
-          }
-          if (recStatusIcon) recStatusIcon.textContent = rec.statusIcon || (isRed ? "❌" : "🟢");
-          if (recStatusText) recStatusText.textContent = rec.statusText || "";
-          if (recSummaryPills) recSummaryPills.innerHTML = rec.summaryHtml || "";
-          if (recAction) {
-            recAction.className = isRed
-              ? "w-full sm:w-auto min-h-[44px] px-4 py-3 rounded-xl font-bold text-xs sm:text-sm bg-rose-600 hover:bg-rose-500 text-white shadow-md transition active:scale-95 shrink-0 cursor-pointer flex items-center justify-center"
-              : "w-full sm:w-auto min-h-[44px] px-4 py-3 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition active:scale-95 shrink-0 cursor-pointer flex items-center justify-center";
-            recAction.textContent = rec.actionText || "Route ansehen";
-          }
-        } else if (rec.theme === "red") {
-          if (hero) hero.className = "glass-card p-5 sm:p-6 border-2 border-rose-500/50 bg-gradient-to-br from-slate-900/95 via-slate-900/70 to-rose-950/30 flex-1 flex flex-col justify-between shadow-lg transition-all duration-300";
-          if (recBadgePill) recBadgePill.className = "px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase bg-rose-950/70 text-rose-300 border border-rose-500/40 flex items-center space-x-1.5 shadow-sm";
-          if (recBadgeText) recBadgeText.textContent = rec.badge;
-          if (recSpeed) {
-            recSpeed.className = "text-xs sm:text-sm font-bold text-rose-400 font-mono mb-2";
-            recSpeed.textContent = `Ankunft: ${rec.arrival}`;
-          }
-          if (recTitle) recTitle.textContent = rec.type.startsWith("ROUTE_1") ? "Bus 63" : "Achtung: Störung!";
-
-          if (recStatusLine) recStatusLine.className = "text-xs sm:text-sm font-semibold text-rose-400 mb-2 flex items-center space-x-1.5";
-          if (recStatusIcon) recStatusIcon.textContent = "❌";
-          if (recStatusText) recStatusText.textContent = state.r1UnfeasibleMsg ? state.r1UnfeasibleMsg.replace("❌ ", "") : "Störungsmeldung beachten";
-
-          if (recAction) {
-            recAction.className = "w-full sm:w-auto min-h-[44px] px-4 py-3 rounded-xl font-bold text-xs sm:text-sm bg-rose-600 hover:bg-rose-500 text-white shadow-md transition active:scale-95 shrink-0 cursor-pointer flex items-center justify-center";
-            recAction.textContent = rec.type.startsWith("ROUTE_1") ? "Mit Lucas zu Bus 63 fahren" : "Verbindung vor Abgang prüfen";
-          }
-          if (recSummaryPills) {
-            recSummaryPills.innerHTML = `<span class="text-rose-400 font-medium">⚠️ Störungsmeldung beachten</span>`;
-          }
-        } else {
-          if (hero) hero.className = "glass-card p-5 sm:p-6 border-2 border-emerald-500/50 bg-gradient-to-br from-slate-900/95 via-slate-900/70 to-slate-950 flex-1 flex flex-col justify-between shadow-lg transition-all duration-300";
-          if (recBadgePill) recBadgePill.className = "px-3 py-1 rounded-full text-xs font-bold tracking-wide uppercase bg-emerald-950/70 text-emerald-300 border border-emerald-500/40 flex items-center space-x-1.5 shadow-sm";
-          if (recBadgeText) recBadgeText.textContent = rec.badge;
-          if (recSpeed) {
-            recSpeed.className = "text-xs sm:text-sm font-bold text-emerald-400 font-mono mb-2";
-            recSpeed.textContent = rec.arrival.startsWith("Ankunft") ? rec.arrival : `Ankunft Geldern: ${rec.arrival}`;
-          }
-
-          const isBus63 = rec.type === "ROUTE_1";
-          if (recTitle) recTitle.textContent = isBus63 ? "Bus 63" : "Bahn RE10";
-
-          if (isBus63) {
-            if (recStatusLine) recStatusLine.className = "text-xs sm:text-sm font-semibold text-emerald-400 mb-2 flex items-center space-x-1.5";
-            if (recStatusIcon) recStatusIcon.textContent = "🟢";
-            if (recStatusText) recStatusText.textContent = r1.delayMin > 0 ? `Bus 63 (+${r1.delayMin} Min Verspätung) machbar` : "Bus 63 machbar";
-
-            if (recAction) {
-              recAction.className = "w-full sm:w-auto min-h-[44px] px-4 py-3 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition active:scale-95 shrink-0 cursor-pointer flex items-center justify-center";
-              recAction.textContent = "Mit Lucas zu Bus 63 fahren";
-            }
-            if (recSummaryPills) {
-              recSummaryPills.innerHTML = `
-                <span>🚗 Mit Lucas zu Friedhof</span>
-                <span>🚌 Bus 63 nach Geldern</span>
-              `;
-            }
-          } else {
-            // RE10 Empfehlung
-            if (recStatusLine) recStatusLine.className = "text-xs sm:text-sm font-semibold text-rose-400 mb-2 flex items-center space-x-1.5";
-            if (recStatusIcon) recStatusIcon.textContent = "❌";
-            const unfeasibleMsg = state.r1UnfeasibleMsg ? state.r1UnfeasibleMsg.replace("❌ ", "") : "Bus 63 zu pünktlich";
-            if (recStatusText) recStatusText.textContent = unfeasibleMsg;
-
-            if (recAction) {
-              recAction.className = "w-full sm:w-auto min-h-[44px] px-4 py-3 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition active:scale-95 shrink-0 cursor-pointer flex items-center justify-center";
-              recAction.textContent = "Um 16:25 Uhr zu Fuß nach Boekholt gehen";
-            }
-            if (recSummaryPills) {
-              recSummaryPills.innerHTML = `
-                <span>🚶 Fußweg Boekholt (~5–7 Min)</span>
-                <span>🚌 SB41 ➔ Nieukerk</span>
-                <span>🚆 Bahn RE10 nach Geldern</span>
-              `;
-            }
-          }
-        }
-      }
-
-      // Populate Monitor Table, Detail Tables, Progress Timeline & Live-Ticker
+      renderSelectedTripCard();
       populateMonitorTable();
       populateDetailTables();
       renderProgressTimeline();
       renderLiveTicker();
+    }
+
+    function isTripSelected(line, planStr) {
+      if (!state.selectedTrip || !planStr || planStr === "—") return false;
+      const cleanPlan = String(planStr).replace(/[⭐🎯]/g, "").trim();
+      if (state.selectedTrip.line !== line) return false;
+      return state.selectedTrip.plan === cleanPlan || Math.abs(timeToMinutes(state.selectedTrip.plan) - timeToMinutes(cleanPlan)) <= 2;
     }
 
     function populateMonitorTable() {
@@ -4403,21 +4607,30 @@
             ? "bg-emerald-950/20 hover:bg-emerald-950/35 transition font-medium"
             : "hover:bg-slate-800/40 transition";
 
+          const reCleanPlan = String(reItem.plan || "").replace(/[⭐🎯]/g, "").trim();
+          const busCleanPlan = String(busItem.plan || "").replace(/[⭐🎯]/g, "").trim();
+          const reSel = reItem.status !== "EMPTY" && isTripSelected("re10", reCleanPlan);
+          const busSel = busItem.status !== "EMPTY" && isTripSelected("bus63", busCleanPlan);
+          const reClickAttr = reItem.status !== "EMPTY" ? `data-trip-line="re10" data-trip-plan="${reCleanPlan}"` : "";
+          const busClickAttr = busItem.status !== "EMPTY" ? `data-trip-line="bus63" data-trip-plan="${busCleanPlan}"` : "";
+          const reCellExtra = `${reItem.status !== "EMPTY" ? "trip-clickable " : ""}${reSel ? "trip-cell-selected " : ""}`;
+          const busCellExtra = `${busItem.status !== "EMPTY" ? "trip-clickable " : ""}${busSel ? "trip-cell-selected " : ""}`;
+
           const rePlanClass = reIsTarget
-            ? "col-re10 py-2 sm:py-2.5 px-1 text-emerald-300 font-bold whitespace-nowrap"
-            : "col-re10 py-2 sm:py-2.5 px-1 text-slate-400 whitespace-nowrap";
+            ? `col-re10 ${reCellExtra}py-2 sm:py-2.5 px-1 text-emerald-300 font-bold whitespace-nowrap`
+            : `col-re10 ${reCellExtra}py-2 sm:py-2.5 px-1 text-slate-400 whitespace-nowrap`;
           const busPlanClass = busIsTarget
-            ? "col-bus63 py-2 sm:py-2.5 px-1 text-emerald-300 font-bold whitespace-nowrap"
-            : "col-bus63 py-2 sm:py-2.5 px-1 text-slate-400 whitespace-nowrap";
+            ? `col-bus63 ${busCellExtra}py-2 sm:py-2.5 px-1 text-emerald-300 font-bold whitespace-nowrap`
+            : `col-bus63 ${busCellExtra}py-2 sm:py-2.5 px-1 text-slate-400 whitespace-nowrap`;
 
           htmlRows += `
             <tr class="${rowClass}">
-              <td class="col-re10 py-2 sm:py-2.5 px-2 font-semibold text-slate-200 whitespace-nowrap">${reItem.id}</td>
-              <td class="${rePlanClass}">${reItem.plan}</td>
-              <td class="col-re10 py-2 sm:py-2.5 px-1.5 whitespace-nowrap">${reBadge}</td>
-              <td class="col-bus63 py-2 sm:py-2.5 px-2 font-semibold text-slate-200 border-l border-slate-800/80 whitespace-nowrap">${busItem.id}</td>
-              <td class="${busPlanClass}">${busItem.plan}</td>
-              <td class="col-bus63 py-2 sm:py-2.5 px-1.5 whitespace-nowrap">${busBadge}</td>
+              <td ${reClickAttr} class="col-re10 ${reCellExtra}py-2 sm:py-2.5 px-2 font-semibold text-slate-200 whitespace-nowrap">${reItem.id}</td>
+              <td ${reClickAttr} class="${rePlanClass}">${reItem.plan}</td>
+              <td ${reClickAttr} class="col-re10 ${reCellExtra}py-2 sm:py-2.5 px-1.5 whitespace-nowrap">${reBadge}</td>
+              <td ${busClickAttr} class="col-bus63 ${busCellExtra}py-2 sm:py-2.5 px-2 font-semibold text-slate-200 border-l border-slate-800/80 whitespace-nowrap">${busItem.id}</td>
+              <td ${busClickAttr} class="${busPlanClass}">${busItem.plan}</td>
+              <td ${busClickAttr} class="col-bus63 ${busCellExtra}py-2 sm:py-2.5 px-1.5 whitespace-nowrap">${busBadge}</td>
             </tr>
           `;
         }
@@ -4526,22 +4739,31 @@
           ? "bg-emerald-950/20 hover:bg-emerald-950/35 transition font-medium" 
           : "hover:bg-slate-800/40 transition";
 
+        const reCleanPlan = String(r.re10.plan || "").replace(/[⭐🎯]/g, "").trim();
+        const busCleanPlan = String(r.bus63.plan || "").replace(/[⭐🎯]/g, "").trim();
+        const reSel = isTripSelected("re10", reCleanPlan);
+        const busSel = isTripSelected("bus63", busCleanPlan);
+        const reClickAttr = `data-trip-line="re10" data-trip-plan="${reCleanPlan}"`;
+        const busClickAttr = `data-trip-line="bus63" data-trip-plan="${busCleanPlan}"`;
+        const reCellExtra = `trip-clickable ${reSel ? "trip-cell-selected " : ""}`;
+        const busCellExtra = `trip-clickable ${busSel ? "trip-cell-selected " : ""}`;
+
         const rePlanClass = (r.re10.plan.includes("⭐") || r.re10.plan.includes("🎯"))
-          ? "col-re10 py-2 sm:py-2.5 px-1 text-emerald-300 font-bold whitespace-nowrap"
-          : "col-re10 py-2 sm:py-2.5 px-1 text-slate-400 whitespace-nowrap";
+          ? `col-re10 ${reCellExtra}py-2 sm:py-2.5 px-1 text-emerald-300 font-bold whitespace-nowrap`
+          : `col-re10 ${reCellExtra}py-2 sm:py-2.5 px-1 text-slate-400 whitespace-nowrap`;
 
         const busPlanClass = r.bus63.plan.includes("⭐")
-          ? "col-bus63 py-2 sm:py-2.5 px-1 text-emerald-300 font-bold whitespace-nowrap"
-          : "col-bus63 py-2 sm:py-2.5 px-1 text-slate-400 whitespace-nowrap";
+          ? `col-bus63 ${busCellExtra}py-2 sm:py-2.5 px-1 text-emerald-300 font-bold whitespace-nowrap`
+          : `col-bus63 ${busCellExtra}py-2 sm:py-2.5 px-1 text-slate-400 whitespace-nowrap`;
 
         htmlRows += `
           <tr class="${rowClass}">
-            <td class="col-re10 py-2 sm:py-2.5 px-2 font-semibold text-slate-200 whitespace-nowrap">${r.re10.id}</td>
-            <td class="${rePlanClass}">${r.re10.plan}</td>
-            <td class="col-re10 py-2 sm:py-2.5 px-1.5 whitespace-nowrap">${reBadge}</td>
-            <td class="col-bus63 py-2 sm:py-2.5 px-2 font-semibold text-slate-200 border-l border-slate-800/80 whitespace-nowrap">${r.bus63.id}</td>
-            <td class="${busPlanClass}">${r.bus63.plan}</td>
-            <td class="col-bus63 py-2 sm:py-2.5 px-1.5 whitespace-nowrap">${busBadge}</td>
+            <td ${reClickAttr} class="col-re10 ${reCellExtra}py-2 sm:py-2.5 px-2 font-semibold text-slate-200 whitespace-nowrap">${r.re10.id}</td>
+            <td ${reClickAttr} class="${rePlanClass}">${r.re10.plan}</td>
+            <td ${reClickAttr} class="col-re10 ${reCellExtra}py-2 sm:py-2.5 px-1.5 whitespace-nowrap">${reBadge}</td>
+            <td ${busClickAttr} class="col-bus63 ${busCellExtra}py-2 sm:py-2.5 px-2 font-semibold text-slate-200 border-l border-slate-800/80 whitespace-nowrap">${r.bus63.id}</td>
+            <td ${busClickAttr} class="${busPlanClass}">${r.bus63.plan}</td>
+            <td ${busClickAttr} class="col-bus63 ${busCellExtra}py-2 sm:py-2.5 px-1.5 whitespace-nowrap">${busBadge}</td>
           </tr>
         `;
       });
@@ -4557,7 +4779,7 @@
           else if (r.re10.delay >= 3 && r.re10.status !== "ONTIME" && r.re10.status !== "SPEED") countDelayed++;
 
           if (r.bus63.cancelled || r.bus63.status === "CANCEL") countCancelled++;
-          else if (r.bus63.delay >= 3 && !state.lucasAvailable) countDelayed++;
+          else if (r.bus63.delay >= 3) countDelayed++;
         });
 
         const activeAlerts = extractTickerAlerts();
@@ -4569,8 +4791,8 @@
         } else if (countCancelled > 0) {
           summaryBadge.textContent = `🚨 Heute: ${countCancelled} ${countCancelled === 1 ? 'Ausfall' : 'Ausfälle'}, ${countDelayed} ${countDelayed === 1 ? 'Verspätung' : 'Verspätungen'} gemeldet`;
           summaryBadge.className = "inline-block text-[10px] sm:text-[11px] px-2.5 py-1 rounded-md font-semibold bg-rose-950/70 text-rose-300 border border-rose-500/40";
-        } else if (r1.delayMin >= 3 && state.lucasAvailable) {
-          summaryBadge.textContent = `🟢 Keine Ausfälle gemeldet • Bus 63 (+${r1.delayMin}m) & Lucas Auto optimal machbar!`;
+        } else if (r1.delayMin >= 3) {
+          summaryBadge.textContent = `🟢 Keine Ausfälle gemeldet • Bus 63 (+${r1.delayMin}m) optimal machbar!`;
           summaryBadge.className = "inline-block text-[10px] sm:text-[11px] px-2.5 py-1 rounded-md font-semibold bg-emerald-950/70 text-emerald-300 border border-emerald-500/40";
         } else if (countDelayed > 0) {
           summaryBadge.textContent = `⚠️ Heute: Keine Ausfälle gemeldet • ${countDelayed} ${countDelayed === 1 ? 'Verspätung' : 'Verspätungen'} im Feierabendfenster`;
@@ -4637,14 +4859,19 @@
 
       // Evaluation reference minute relative to 16:00 (e.g. 16:31 -> 31)
       const now = getCurrentTime();
+      const realClockRefMin = (now.getHours() - 16) * 60 + now.getMinutes();
       let refMin = 31; // Default reference: 16:31 Uhr (commuter heading to / at stop)
 
-      if (state.after1635Mode && state.after1635Data) {
+      const selectedMatch = (state.selectedTrip && state.selectedTrip.line === mode)
+        ? findTripForSelection(mode, state.selectedTrip.plan)
+        : null;
+
+      if (selectedMatch) {
+        refMin = realClockRefMin;
+      } else if (state.after1635Mode && state.after1635Data) {
         refMin = state.after1635Data.refMin - 16 * 60;
       } else if (state.scenario === "transitous_live") {
-        const curH = now.getHours();
-        const curM = now.getMinutes();
-        refMin = (curH - 16) * 60 + curM;
+        refMin = realClockRefMin;
       } else if (typeof state.simRefMin === "number") {
         refMin = state.simRefMin;
       }
@@ -4667,7 +4894,58 @@
       let themeColor = "emerald";
       let stops = [];
 
-      if (state.after1635Mode && state.after1635Data) {
+      if (selectedMatch) {
+        let offsetMin = 33;
+        if (mode === "bus63") {
+          if (btnBus63) btnBus63.className = `${activeClass} text-emerald-300 bg-slate-800 border border-emerald-500/40 shadow-sm`;
+          vehicleIcon = "🚌";
+          vehicleLabel = "Bus 63";
+          startStationName = "Kempen Bf";
+          targetStationName = "Straelen Friedhof";
+          stops = ["Kempen Bf", "Wachtendonk", "Wankum", "Straelen Friedhof"];
+          offsetMin = 33;
+        } else if (mode === "re10") {
+          if (btnRe10) btnRe10.className = `${activeClass} text-emerald-300 bg-slate-800 border border-emerald-500/40 shadow-sm`;
+          vehicleIcon = "🚆";
+          vehicleLabel = "RE10";
+          startStationName = "Krefeld Hbf";
+          targetStationName = "Nieukerk (Zustieg)";
+          stops = ["Krefeld Hbf", "Kempen", "Aldekerk", "Nieukerk"];
+          offsetMin = 28;
+        } else {
+          if (btnSb41) btnSb41.className = `${activeClass} text-emerald-300 bg-slate-800 border border-emerald-500/40 shadow-sm`;
+          vehicleIcon = "🚍";
+          vehicleLabel = "SB41";
+          startStationName = "Wachtendonk / Geldern";
+          targetStationName = "Straelen Boekholt";
+          stops = ["Wachtendonk / Geldern", "Pont", "Veert", "Straelen Boekholt"];
+          offsetMin = 18;
+        }
+
+        const pMin = timeToMinutes(selectedMatch.plan) - 16 * 60;
+        startPlanTime = addMinutesToTime(selectedMatch.plan, -offsetMin);
+        startMin = pMin - offsetMin;
+        targetPlanTime = selectedMatch.plan;
+
+        if (selectedMatch.cancelled) {
+          isCancelled = true;
+          startActualTime = "Ausfall";
+          targetLiveTime = "AUSFALL";
+          targetBadgeText = "AUSFALL";
+          targetBadgeClass = "bg-rose-950/80 text-rose-300 border border-rose-500/40";
+          themeColor = "rose";
+        } else {
+          delayMin = Math.max(0, selectedMatch.delay || 0);
+          endMin = pMin + delayMin;
+          targetLiveTime = selectedMatch.liveTime || selectedMatch.plan;
+          startActualTime = delayMin > 0 ? `${addMinutesToTime(startPlanTime, delayMin)} (+${delayMin}m)` : startPlanTime;
+          targetBadgeText = delayMin > 0 ? `${targetLiveTime} Live (+${delayMin}m)` : `${targetLiveTime} Live (pünktlich)`;
+          themeColor = delayMin >= 5 ? "rose" : "emerald";
+          targetBadgeClass = themeColor === "rose"
+            ? "bg-rose-950/80 text-rose-300 border border-rose-500/40"
+            : "bg-emerald-950/80 text-emerald-300 border border-emerald-500/40";
+        }
+      } else if (state.after1635Mode && state.after1635Data) {
         const d = state.after1635Data;
         if (mode === "bus63") {
           if (btnBus63) btnBus63.className = `${activeClass} text-emerald-300 bg-slate-800 border border-emerald-500/40 shadow-sm`;
@@ -5051,8 +5329,9 @@
                   : (t.delay > 0
                     ? `<span class="bg-rose-950/80 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">+${t.delay} MIN</span>`
                     : `<span class="bg-emerald-950/80 text-emerald-400 border border-emerald-500/40 px-2 py-0.5 rounded text-[10px] font-bold">PÜNKTLICH</span>`));
+              const isSelectedRow = isTripSelected("re10", t.plan);
               return `
-                <tr class="${isTarget ? 'bg-emerald-950/30 font-semibold' : 'hover:bg-slate-800/40'} transition">
+                <tr data-trip-line="re10" data-trip-plan="${t.plan}" class="trip-clickable ${isSelectedRow ? 'trip-row-selected font-semibold' : (isTarget ? 'bg-emerald-950/30 font-semibold' : 'hover:bg-slate-800/40')} transition">
                   <td class="py-2.5 px-3 text-slate-200 whitespace-nowrap">${isTarget ? `<span class="text-emerald-300 font-bold">${t.id} 🎯</span>` : t.id}</td>
                   <td class="py-2.5 px-2 ${isTarget ? 'text-emerald-300 font-bold' : 'text-slate-400'} whitespace-nowrap">${planLabel}</td>
                   <td class="py-2.5 px-2 whitespace-nowrap">${liveCell}</td>
@@ -5165,8 +5444,11 @@
           }
         ];
 
-        tbodyRe10.innerHTML = re10Rows.map(r => `
-          <tr class="${r.highlight ? 'bg-emerald-950/30 font-semibold' : 'hover:bg-slate-800/40'} transition">
+        tbodyRe10.innerHTML = re10Rows.map(r => {
+          const cleanPlan = String(r.plan || "").replace(/[⭐🎯]/g, "").trim();
+          const isSelectedRow = isTripSelected("re10", cleanPlan);
+          return `
+          <tr data-trip-line="re10" data-trip-plan="${cleanPlan}" class="trip-clickable ${isSelectedRow ? 'trip-row-selected font-semibold' : (r.highlight ? 'bg-emerald-950/30 font-semibold' : 'hover:bg-slate-800/40')} transition">
             <td class="py-2.5 px-3 text-slate-200 whitespace-nowrap">${r.id}</td>
             <td class="py-2.5 px-2 text-slate-400 whitespace-nowrap">${r.plan}</td>
             <td class="py-2.5 px-2 whitespace-nowrap">${r.live}</td>
@@ -5174,7 +5456,8 @@
             <td class="py-2.5 px-3 text-slate-300 font-sans text-xs">${r.reason}</td>
             <td class="py-2.5 px-3 text-right whitespace-nowrap">${r.status}</td>
           </tr>
-        `).join("");
+        `;
+        }).join("");
         }
       }
 
@@ -5207,8 +5490,9 @@
                   : (t.delay > 0
                     ? `<span class="bg-rose-950/80 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">+${t.delay} MIN</span>`
                     : `<span class="bg-emerald-950/80 text-emerald-400 border border-emerald-500/40 px-2 py-0.5 rounded text-[10px] font-bold">PÜNKTLICH</span>`));
+              const isSelectedRow = isTripSelected("sb41", t.plan);
               return `
-                <tr class="${isTarget ? 'bg-emerald-950/30 font-semibold' : 'hover:bg-slate-800/40'} transition">
+                <tr data-trip-line="sb41" data-trip-plan="${t.plan}" class="trip-clickable ${isSelectedRow ? 'trip-row-selected font-semibold' : (isTarget ? 'bg-emerald-950/30 font-semibold' : 'hover:bg-slate-800/40')} transition">
                   <td class="py-2.5 px-3 text-slate-200 whitespace-nowrap">${isTarget ? `<span class="text-emerald-300 font-bold">${t.id} 🚌</span>` : t.id}</td>
                   <td class="py-2.5 px-2 ${isTarget ? 'text-emerald-300 font-bold' : 'text-slate-400'} whitespace-nowrap">${t.plan}</td>
                   <td class="py-2.5 px-2 whitespace-nowrap">${liveCell}</td>
@@ -5296,8 +5580,11 @@
           }
         ];
 
-        tbodySb41.innerHTML = sb41Rows.map(r => `
-          <tr class="${r.highlight ? 'bg-emerald-950/30 font-semibold' : 'hover:bg-slate-800/40'} transition">
+        tbodySb41.innerHTML = sb41Rows.map(r => {
+          const cleanPlan = String(r.plan || "").replace(/[⭐🎯]/g, "").trim();
+          const isSelectedRow = isTripSelected("sb41", cleanPlan);
+          return `
+          <tr data-trip-line="sb41" data-trip-plan="${cleanPlan}" class="trip-clickable ${isSelectedRow ? 'trip-row-selected font-semibold' : (r.highlight ? 'bg-emerald-950/30 font-semibold' : 'hover:bg-slate-800/40')} transition">
             <td class="py-2.5 px-3 text-slate-200 whitespace-nowrap">${r.id}</td>
             <td class="py-2.5 px-2 text-slate-400 whitespace-nowrap">${r.plan}</td>
             <td class="py-2.5 px-2 whitespace-nowrap">${r.live}</td>
@@ -5305,7 +5592,8 @@
             <td class="py-2.5 px-3 text-slate-300 font-sans text-xs">${r.lage}</td>
             <td class="py-2.5 px-3 text-right whitespace-nowrap">${r.status}</td>
           </tr>
-        `).join("");
+        `;
+        }).join("");
         }
       }
 
@@ -5336,8 +5624,9 @@
               } else if (isTarget) {
                 feasibilityHtml = `<span class="bg-emerald-950/80 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded text-[10px] font-bold">NÄCHSTER BUS 🚌 (Ank. ${arrStr})</span>`;
               }
+              const isSelectedRow = isTripSelected("bus63", t.plan);
               return `
-                <tr class="${isTarget ? 'bg-emerald-950/30 font-semibold' : 'hover:bg-slate-800/40'} transition">
+                <tr data-trip-line="bus63" data-trip-plan="${t.plan}" class="trip-clickable ${isSelectedRow ? 'trip-row-selected font-semibold' : (isTarget ? 'bg-emerald-950/30 font-semibold' : 'hover:bg-slate-800/40')} transition">
                   <td class="py-2.5 px-3 text-slate-200 whitespace-nowrap">${isTarget ? `<span class="text-emerald-300 font-bold">${t.id} 🚌</span>` : t.id}</td>
                   <td class="py-2.5 px-2 ${isTarget ? 'text-emerald-300 font-bold' : 'text-slate-400'} whitespace-nowrap">${t.plan}</td>
                   <td class="py-2.5 px-2 whitespace-nowrap">${liveCell}</td>
@@ -5351,20 +5640,17 @@
         } else {
         const bus63LiveTime = r1.cancelled ? "AUSFALL" : (r1.delayMin > 0 ? `${r1.liveDep} (+${r1.delayMin}m)` : (r1.liveDep || r1.plannedDep || "16:36"));
         let bus63CurrentReason = "Pünktlich – keine Verzögerungen";
-        let bus63Feasibility = `<span class="bg-rose-950/80 text-rose-400 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">❌ Zu pünktlich (mind. +3m nötig)</span>`;
+        let bus63Feasibility = `<span class="bg-rose-950/80 text-rose-400 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">❌ Ohne +3m ab 16:30 knapp</span>`;
 
         if (r1.cancelled) {
           bus63CurrentReason = "Fahrtausfall (Ausfallmeldung Bus 63)";
           bus63Feasibility = `<span class="bg-rose-950/80 text-rose-400 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">❌ AUSFALL</span>`;
-        } else if (!state.lucasAvailable) {
-          bus63CurrentReason = r1.delayMin >= 3 ? `Anschlussaufnahme Straelen Markt (+${r1.delayMin}m)` : "Bus verkehrt regulär";
-          bus63Feasibility = `<span class="bg-rose-950/80 text-rose-400 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">❌ Lucas fährt nicht (zu Fuß unmöglich)</span>`;
         } else if (r1.delayMin >= 3) {
-          bus63CurrentReason = `Anschlussaufnahme Straelen Markt (+${r1.delayMin}m Verzögerung)`;
-          bus63Feasibility = `<span class="bg-emerald-950/80 text-emerald-400 border border-emerald-500/40 px-2 py-0.5 rounded text-[10px] font-bold">🟢 OPTIMAL MACHBAR! (Auto ~3–4 Min reicht)</span>`;
+          bus63CurrentReason = `Verzögerung (+${r1.delayMin}m) • ab 16:30 mit Auto erreichbar`;
+          bus63Feasibility = `<span class="bg-emerald-950/80 text-emerald-400 border border-emerald-500/40 px-2 py-0.5 rounded text-[10px] font-bold">🟢 Machbar (+${r1.delayMin}m)</span>`;
         } else {
           bus63CurrentReason = r1.delayMin > 0 ? `Geringe Verzögerung (+${r1.delayMin}m)` : "Pünktlich – keine Wartezeit";
-          bus63Feasibility = `<span class="bg-rose-950/80 text-rose-400 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">❌ Zu pünktlich (mind. +3m nötig)</span>`;
+          bus63Feasibility = `<span class="bg-rose-950/80 text-rose-400 border border-rose-500/40 px-2 py-0.5 rounded text-[10px] font-bold">❌ Ohne +3m ab 16:30 knapp</span>`;
         }
 
         const b1236 = getBus63Item("12:36", "Bus 63 (35416)");
@@ -5425,8 +5711,11 @@
           }
         ];
 
-        tbodyBus63.innerHTML = bus63Rows.map(r => `
-          <tr class="${r.highlight ? 'bg-emerald-950/30 font-semibold' : 'hover:bg-slate-800/40'} transition">
+        tbodyBus63.innerHTML = bus63Rows.map(r => {
+          const cleanPlan = String(r.plan || "").replace(/[⭐🎯]/g, "").trim();
+          const isSelectedRow = isTripSelected("bus63", cleanPlan);
+          return `
+          <tr data-trip-line="bus63" data-trip-plan="${cleanPlan}" class="trip-clickable ${isSelectedRow ? 'trip-row-selected font-semibold' : (r.highlight ? 'bg-emerald-950/30 font-semibold' : 'hover:bg-slate-800/40')} transition">
             <td class="py-2.5 px-3 text-slate-200 whitespace-nowrap">${r.id}</td>
             <td class="py-2.5 px-2 text-slate-400 whitespace-nowrap">${r.plan}</td>
             <td class="py-2.5 px-2 whitespace-nowrap">${r.live}</td>
@@ -5434,7 +5723,8 @@
             <td class="py-2.5 px-3 text-slate-300 font-sans text-xs">${r.reason}</td>
             <td class="py-2.5 px-3 text-right whitespace-nowrap">${r.feasibility}</td>
           </tr>
-        `).join("");
+        `;
+        }).join("");
         }
       }
     }
@@ -6163,6 +6453,8 @@
 
     function setAfter1635Mode(enabled) {
       state.after1635Mode = Boolean(enabled);
+      state.selectedTrip = null;
+      state.progressTabClicked = false;
       const btnStd = document.getElementById("btnModeStandard");
       const btnAfter = document.getElementById("btnModeAfter1635");
       if (btnStd) {
@@ -6267,18 +6559,20 @@
 
 
 
-      // Checkbox Lucas Transit GmbH
-
-      const chkLucas = document.getElementById("chkLucasTransit");
-
-      chkLucas.addEventListener("change", (e) => {
-
-        state.lucasAvailable = e.target.checked;
-
-        computeDecision();
-
-        renderUI();
-
+      // Click Delegation für interaktive Fahrtauswahl across Monitor & Detail-Tabellen
+      ["monitorTableBody", "detailRe10Body", "detailSb41Body", "detailBus63Body"].forEach(tbodyId => {
+        const tb = document.getElementById(tbodyId);
+        if (tb) {
+          tb.addEventListener("click", (e) => {
+            const target = e.target.closest("[data-trip-line][data-trip-plan]");
+            if (!target) return;
+            const line = target.getAttribute("data-trip-line");
+            const plan = target.getAttribute("data-trip-plan");
+            if (line && plan) {
+              selectTrip(line, plan, true);
+            }
+          });
+        }
       });
 
 
@@ -6355,6 +6649,7 @@
         btnProgBus63.addEventListener("click", () => {
 
           state.progressVehicle = "bus63";
+          state.progressTabClicked = true;
 
           renderProgressTimeline();
 
@@ -6363,6 +6658,7 @@
         btnProgRe10.addEventListener("click", () => {
 
           state.progressVehicle = "re10";
+          state.progressTabClicked = true;
 
           renderProgressTimeline();
 
@@ -6371,6 +6667,7 @@
         btnProgSb41.addEventListener("click", () => {
 
           state.progressVehicle = "sb41";
+          state.progressTabClicked = true;
 
           renderProgressTimeline();
 
@@ -6380,7 +6677,7 @@
 
 
 
-// Hero Card Action Button
+// Hero Card Action Button (DB Navigator Deep Link)
 
       const btnAction = document.getElementById("recActionButton");
 
@@ -6388,12 +6685,10 @@
 
         btnAction.addEventListener("click", () => {
 
-          sound.init();
-
-          sound.playNotificationChime();
-
-          const el = document.getElementById("liveProgressModule");
-          if (el) el.scrollIntoView({ behavior: "smooth" });
+          const active = state.selectedTrip || getDefaultSelectedTrip();
+          if (active) {
+            openTripInDbNavigator(buildTripDetail(active.line, active.plan));
+          }
 
         });
 
