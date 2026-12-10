@@ -1845,6 +1845,104 @@
       border-color: #16A34A !important;
       box-shadow: 0 10px 25px -5px rgba(22, 163, 74, 0.22), 0 2px 10px rgba(22, 163, 74, 0.15) !important;
     }
+
+    /* LIGHT MODE IN-APP VERBINDUNGS-MODAL */
+    html.light #tripPlannerSheet {
+      background-color: #FAF7F2 !important;
+      border-color: #E2DCD3 !important;
+      color: #18181B !important;
+    }
+
+    html.light .trip-itinerary-card {
+      background-color: #FFFFFF !important;
+      border-color: #E2DCD3 !important;
+      color: #18181B !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
+    }
+
+    html.light .trip-leg-card {
+      background-color: #F4F0EB !important;
+      border-color: #E2DCD3 !important;
+      color: #18181B !important;
+    }
+
+    html.light #tripPlannerSheet .trip-modal-border {
+      border-color: #E2DCD3 !important;
+    }
+
+    /* DB NAVIGATOR VERBINDUNGS-UI & TIMELINE */
+    .db-itin-summary {
+      list-style: none;
+    }
+    .db-itin-summary::-webkit-details-marker {
+      display: none;
+    }
+    .db-itin-card .db-chevron {
+      transition: transform 0.2s ease;
+    }
+    .db-itin-card[open] > .db-itin-summary .db-chevron {
+      transform: rotate(180deg);
+    }
+    .db-segment-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
+    }
+    .db-timeline-grid {
+      display: grid;
+      grid-template-columns: 50px 22px minmax(0, 1fr);
+    }
+    .db-platform-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 10px;
+      font-weight: 700;
+      background-color: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(71, 85, 105, 0.65);
+      color: #cbd5e1;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .db-stops-details > summary {
+      list-style: none;
+    }
+    .db-stops-details > summary::-webkit-details-marker {
+      display: none;
+    }
+    .db-stops-details .db-stops-chevron {
+      transition: transform 0.2s ease;
+    }
+    .db-stops-details[open] .db-stops-chevron {
+      transform: rotate(180deg);
+    }
+
+    html.light .db-itin-card {
+      background-color: #FFFFFF !important;
+      border-color: #E2DCD3 !important;
+      color: #18181B !important;
+    }
+    html.light .db-itin-card[open] {
+      border-color: #16A34A !important;
+    }
+    html.light .db-sub-bar {
+      background-color: #FAF7F2 !important;
+      border-color: #E2DCD3 !important;
+    }
+    html.light .db-platform-badge {
+      background-color: #F4F0EB !important;
+      border-color: #D8D2C8 !important;
+      color: #3F3F46 !important;
+    }
+    html.light .db-stop-dot {
+      background-color: #FFFFFF !important;
+    }
+    html.light .db-timeline-rail-neutral {
+      border-color: #C7C0B5 !important;
+    }
 </style>
 
 </head>
@@ -1891,6 +1989,10 @@
         <span id="liveClock" class="font-mono text-xs font-semibold text-slate-200">--:--:--</span>
 
       </div>
+
+      <!-- App Version (bei jedem Update hochzählen) -->
+
+      <span id="appVersion" class="font-mono text-[11px] font-medium text-slate-400 select-all" title="Aktuelle App-Version">v1.5</span>
 
       <!-- Theme Toggle Button (Light / Dark) -->
 
@@ -1991,9 +2093,9 @@
               <span>🚆 RE10 ab Nieukerk</span>
               <span>🏁 Geldern Bf</span>
             </div>
-            <a id="recActionButton" href="https://www.bahn.de/buchung/fahrplan/suche" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition active:scale-95 shrink-0 cursor-pointer flex items-center justify-center gap-2 no-underline">
-              🚆 In DB Navigator öffnen
-            </a>
+            <button id="recActionButton" type="button" class="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition active:scale-95 shrink-0 cursor-pointer flex items-center justify-center gap-2">
+              🚆 Verbindung &amp; Details
+            </button>
           </div>
 
         </div>
@@ -2599,6 +2701,39 @@
     </div>
 
   </footer>
+
+  <!-- IN-APP VERBINDUNGS-MODAL (TRANSITOUS /api/v1/plan + BAHN.DE FALLBACK) -->
+  <div id="tripPlannerModal" class="hidden fixed inset-0 z-[100] bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="tripModalTitle">
+    <div id="tripPlannerSheet" class="w-full sm:max-w-2xl lg:max-w-4xl max-h-[88vh] lg:max-h-[90vh] flex flex-col rounded-t-2xl sm:rounded-2xl bg-slate-900 border border-slate-700/80 text-slate-100 shadow-2xl overflow-hidden">
+      <div class="trip-modal-border px-4 py-3.5 border-b border-slate-800 flex items-start justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <h3 id="tripModalTitle" class="text-sm sm:text-base font-bold text-white tracking-tight truncate">
+            Verbindung &amp; Zwischenhalte
+          </h3>
+          <p id="tripModalSub" class="text-[11px] font-mono text-emerald-400 mt-0.5 truncate">
+            Transitous Echtzeit-Routing
+          </p>
+        </div>
+        <button id="btnCloseTripModal" type="button" aria-label="Schließen" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white flex items-center justify-center text-sm font-bold transition cursor-pointer shrink-0">
+          ✕
+        </button>
+      </div>
+
+      <div id="tripModalBody" class="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-3.5">
+        <!-- Dynamisch über openTripPlannerModal() -->
+      </div>
+
+      <div class="trip-modal-border px-4 py-3 border-t border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 shrink-0">
+        <button id="btnOpenBahnWeb" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer flex items-center justify-center gap-1.5">
+          <span>🌐</span>
+          <span>Auf bahn.de öffnen</span>
+        </button>
+        <button id="btnCloseTripModalFooter" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer">
+          Schließen
+        </button>
+      </div>
+    </div>
+  </div>
 
 
 
@@ -4042,15 +4177,559 @@
     }
     window.buildDbNavigatorLinks = buildDbNavigatorLinks;
 
-    function openTripInDbNavigator(detail) {
-      if (!detail) return;
-      const links = buildDbNavigatorLinks(detail);
-      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-        window.location.href = links.appUrl;
-      } else {
-        window.open(links.webUrl, "_blank", "noopener,noreferrer");
+    const TRANSITOUS_PLAN_COORDS = {
+      nieukerk: "51.458081,6.375586",
+      boekholt: "51.443115,6.285395",
+      friedhof: "51.445713,6.268273",
+      geldern: "51.51329,6.319336"
+    };
+
+    let currentModalWebUrl = "https://www.bahn.de/buchung/fahrplan/suche";
+    let modalFetchController = null;
+
+    function escapeHtmlStr(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function closeTripPlannerModal() {
+      const modal = document.getElementById("tripPlannerModal");
+      if (modal) modal.classList.add("hidden");
+      if (modalFetchController) {
+        try { modalFetchController.abort(); } catch (e) {}
+        modalFetchController = null;
       }
     }
+    window.closeTripPlannerModal = closeTripPlannerModal;
+
+    function formatIsoLocalTime(isoStr) {
+      if (!isoStr) return "—";
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return "—";
+      return d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function formatTrackLabel(track, mode) {
+      if (!track) return "";
+      const cleaned = String(track).replace(/^DB\s*/i, "").trim();
+      if (!cleaned) return "";
+      const prefix = mode === "BUS" ? "Steig" : "Gl.";
+      return `${prefix} ${cleaned}`;
+    }
+
+    function calcLegDelayMin(liveIso, schedIso) {
+      if (!liveIso || !schedIso) return 0;
+      const l = new Date(liveIso).getTime();
+      const s = new Date(schedIso).getTime();
+      if (isNaN(l) || isNaN(s)) return 0;
+      return Math.max(0, Math.round((l - s) / 60000));
+    }
+
+    function formatDbDisplayLine(leg) {
+      const raw = String(leg?.routeShortName || leg?.mode || "").trim();
+      if (raw === "063") return "Bus 63";
+      return raw;
+    }
+
+    const tripStopCache = new Map();
+
+    async function fetchFullTripStops(tripId, signal) {
+      if (!tripId) return null;
+      const cached = tripStopCache.get(tripId);
+      if (cached && (Date.now() - cached.ts) < 60000) {
+        return cached.stops;
+      }
+      try {
+        const resp = await fetch(
+          `https://api.transitous.org/api/v1/trip?tripId=${encodeURIComponent(tripId)}`,
+          signal ? { signal } : {}
+        );
+        if (!resp.ok) return null;
+        const data = await resp.json();
+        const fullLeg = data?.legs?.[0];
+        if (!fullLeg) return null;
+        const stops = [];
+        if (fullLeg.from?.name) {
+          stops.push({ name: fullLeg.from.name, time: fullLeg.startTime || fullLeg.from.departure });
+        }
+        if (Array.isArray(fullLeg.intermediateStops)) {
+          fullLeg.intermediateStops.forEach((s) => {
+            if (s && s.name) {
+              stops.push({ name: s.name, time: s.departure || s.arrival });
+            }
+          });
+        }
+        if (fullLeg.to?.name) {
+          stops.push({ name: fullLeg.to.name, time: fullLeg.endTime || fullLeg.to.arrival });
+        }
+        tripStopCache.set(tripId, { ts: Date.now(), stops });
+        return stops;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function buildLegFallbackStops(leg) {
+      if (!leg) return [];
+      const stops = [];
+      if (leg.from?.name) stops.push({ name: leg.from.name, time: leg.startTime || leg.from.departure });
+      if (Array.isArray(leg.intermediateStops)) {
+        leg.intermediateStops.forEach((s) => {
+          if (s && s.name) stops.push({ name: s.name, time: s.departure || s.arrival });
+        });
+      }
+      if (leg.to?.name) stops.push({ name: leg.to.name, time: leg.endTime || leg.to.arrival });
+      return stops;
+    }
+
+    function computeLastPassedStopInfo(stops, isCancelled) {
+      if (isCancelled) {
+        return { state: "cancel", label: "Fahrt fällt aus", nextLabel: "" };
+      }
+      const valid = (Array.isArray(stops) ? stops : [])
+        .map((s) => ({ name: s.name, time: s.time, ms: s.time ? new Date(s.time).getTime() : NaN }))
+        .filter((s) => s.name && !isNaN(s.ms));
+      if (valid.length === 0) {
+        return { state: "unknown", label: "Aktuelle Position nicht verfügbar", nextLabel: "" };
+      }
+      const nowMs = getCurrentTime().getTime();
+      const first = valid[0];
+      const last = valid[valid.length - 1];
+      if (nowMs < first.ms) {
+        return {
+          state: "pending",
+          label: `Noch nicht gestartet • Start ${formatIsoLocalTime(first.time)} ab ${first.name}`,
+          nextLabel: ""
+        };
+      }
+      if (nowMs >= last.ms) {
+        return {
+          state: "done",
+          label: `Endstation erreicht: ${last.name} (${formatIsoLocalTime(last.time)})`,
+          nextLabel: ""
+        };
+      }
+      let lastIdx = 0;
+      for (let i = 0; i < valid.length; i++) {
+        if (valid[i].ms <= nowMs) lastIdx = i;
+      }
+      const lastPassed = valid[lastIdx];
+      const nextStop = valid[lastIdx + 1] || null;
+      return {
+        state: "live",
+        label: `Zuletzt passiert: ${lastPassed.name} (${formatIsoLocalTime(lastPassed.time)})`,
+        nextLabel: nextStop ? `Nächster Halt: ${nextStop.name}` : ""
+      };
+    }
+
+    function renderLastStopStripHtml(info) {
+      if (info.state === "live") {
+        return `
+          <span class="inline-flex items-center gap-1.5 min-w-0 font-semibold text-emerald-400">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot shrink-0"></span>
+            <span class="truncate">${escapeHtmlStr(info.label)}</span>
+          </span>
+          ${info.nextLabel ? `<span class="text-[10px] font-mono text-slate-400 shrink-0">${escapeHtmlStr(info.nextLabel)}</span>` : ""}
+        `;
+      }
+      if (info.state === "done") {
+        return `
+          <span class="inline-flex items-center gap-1.5 min-w-0 font-medium text-emerald-400">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+            <span class="truncate">${escapeHtmlStr(info.label)}</span>
+          </span>
+        `;
+      }
+      if (info.state === "cancel") {
+        return `
+          <span class="inline-flex items-center gap-1.5 min-w-0 font-bold text-rose-400">
+            <span class="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"></span>
+            <span class="truncate">${escapeHtmlStr(info.label)}</span>
+          </span>
+        `;
+      }
+      return `
+        <span class="inline-flex items-center gap-1.5 min-w-0 text-slate-400">
+          <span class="w-1.5 h-1.5 rounded-full bg-slate-500 shrink-0"></span>
+          <span class="truncate">${escapeHtmlStr(info.label)}</span>
+        </span>
+      `;
+    }
+
+    async function openTripPlannerModal(detail) {
+      if (!detail) return;
+      const modal = document.getElementById("tripPlannerModal");
+      const titleEl = document.getElementById("tripModalTitle");
+      const subEl = document.getElementById("tripModalSub");
+      const bodyEl = document.getElementById("tripModalBody");
+      if (!modal || !bodyEl) return;
+
+      const links = buildDbNavigatorLinks(detail);
+      currentModalWebUrl = links.webUrl;
+
+      const originKey = detail.dbOriginKey || "nieukerk";
+      const destKey = detail.dbDestKey || "geldern";
+      const fromCoord = TRANSITOUS_PLAN_COORDS[originKey] || TRANSITOUS_PLAN_COORDS.nieukerk;
+      const toCoord = TRANSITOUS_PLAN_COORDS[destKey] || TRANSITOUS_PLAN_COORDS.geldern;
+
+      const origStation = DB_STATIONS[originKey] || DB_STATIONS.nieukerk;
+      const destStation = DB_STATIONS[destKey] || DB_STATIONS.geldern;
+
+      const now = getCurrentTime();
+      const dateShort = now.toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" });
+
+      if (titleEl) {
+        titleEl.textContent = `${origStation.name} ➔ ${destStation.name}`;
+      }
+      if (subEl) {
+        subEl.textContent = `${dateShort} • ab ${detail.plan} Uhr • Echtzeit`;
+      }
+
+      bodyEl.innerHTML = `
+        <div class="py-8 flex flex-col items-center justify-center text-center space-y-2.5 text-slate-400">
+          <div class="w-6 h-6 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
+          <div class="text-xs font-medium">Suche Verbindungen in Echtzeit…</div>
+        </div>
+      `;
+      modal.classList.remove("hidden");
+
+      if (modalFetchController) {
+        try { modalFetchController.abort(); } catch (e) {}
+      }
+      modalFetchController = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timeoutId = modalFetchController ? setTimeout(() => modalFetchController.abort(), 10000) : null;
+
+      try {
+        const [pH, pM] = String(detail.plan || "16:30").split(":").map(Number);
+        const queryDate = new Date(
+          now.getFullYear(),
+          now.getMonth(),
+          now.getDate(),
+          isNaN(pH) ? 16 : pH,
+          (isNaN(pM) ? 30 : pM) - 2,
+          0
+        );
+        const url = `https://api.transitous.org/api/v1/plan?fromPlace=${encodeURIComponent(fromCoord)}&toPlace=${encodeURIComponent(toCoord)}&time=${encodeURIComponent(queryDate.toISOString())}&numItineraries=4&detailedTransfers=true`;
+        const resp = await fetch(url, modalFetchController ? { signal: modalFetchController.signal } : {});
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const data = await resp.json();
+
+        const rawItins = Array.isArray(data?.itineraries) ? data.itineraries : [];
+        const validItins = rawItins
+          .filter(it => Array.isArray(it.legs) && it.legs.some(l => l.mode && l.mode !== "WALK"))
+          .slice(0, 3);
+
+        if (validItins.length === 0) {
+          bodyEl.innerHTML = `
+            <div class="trip-itinerary-card db-itin-card rounded-xl border border-slate-800 bg-slate-950/60 p-4 text-center space-y-2">
+              <div class="text-sm font-bold text-slate-200">Keine passenden Verbindungen gefunden</div>
+              <div class="text-xs text-slate-400">Für ${escapeHtmlStr(detail.plan)} Uhr wurden keine Echtzeit-Routen geliefert.</div>
+            </div>
+          `;
+          return;
+        }
+
+        const legFallbackMap = new Map();
+
+        bodyEl.innerHTML = validItins.map((it, idx) => {
+          const legs = it.legs.filter(l => !(l.mode === "WALK" && (l.from?.name === "START" || l.to?.name === "END")));
+          const transitLegs = legs.filter(l => l.mode !== "WALK");
+          const firstLeg = transitLegs[0] || legs[0];
+          const lastLeg = transitLegs[transitLegs.length - 1] || legs[legs.length - 1];
+
+          const depLive = formatIsoLocalTime(firstLeg?.startTime || it.startTime);
+          const depSched = formatIsoLocalTime(firstLeg?.scheduledStartTime || firstLeg?.startTime || it.startTime);
+          const arrLive = formatIsoLocalTime(lastLeg?.endTime || it.endTime);
+          const arrSched = formatIsoLocalTime(lastLeg?.scheduledEndTime || lastLeg?.endTime || it.endTime);
+
+          const firstDelay = calcLegDelayMin(firstLeg?.startTime, firstLeg?.scheduledStartTime);
+          const lastDelay = calcLegDelayMin(lastLeg?.endTime, lastLeg?.scheduledEndTime);
+          const maxDelay = Math.max(0, ...transitLegs.map(l => Math.max(calcLegDelayMin(l.startTime, l.scheduledStartTime), calcLegDelayMin(l.endTime, l.scheduledEndTime))));
+          const hasCancelled = transitLegs.some(l => Boolean(l.cancelled));
+
+          const durMin = Math.max(1, Math.round((new Date(lastLeg?.endTime || it.endTime) - new Date(firstLeg?.startTime || it.startTime)) / 60000));
+          const transfers = Math.max(0, transitLegs.length - 1);
+          const transferLabel = transfers === 0 ? "Direkt" : `${transfers} Umst.`;
+
+          const depHeadHtml = firstDelay > 0
+            ? `<s class="text-slate-400 font-normal text-xs mr-1">${depSched}</s><span class="text-rose-400">${depLive}</span>`
+            : `<span>${depLive}</span>`;
+          const arrHeadHtml = lastDelay > 0
+            ? `<s class="text-slate-400 font-normal text-xs mr-1">${arrSched}</s><span class="text-rose-400">${arrLive}</span>`
+            : `<span>${arrLive}</span>`;
+
+          // Horizontal DB-style proportional segment bar
+          const segmentBarHtml = legs.map((leg) => {
+            if (leg.mode === "WALK") {
+              const walkMin = Math.max(1, Math.round((new Date(leg.endTime) - new Date(leg.startTime)) / 60000));
+              return `<span class="text-[10px] font-mono text-slate-400 px-1 shrink-0 flex items-center gap-0.5" title="Fußweg ${walkMin} Min">·🚶${walkMin}m·</span>`;
+            }
+            const lDur = Math.max(3, Math.round((new Date(leg.endTime) - new Date(leg.startTime)) / 60000));
+            const lDelay = Math.max(calcLegDelayMin(leg.startTime, leg.scheduledStartTime), calcLegDelayMin(leg.endTime, leg.scheduledEndTime));
+            const lBad = Boolean(leg.cancelled) || lDelay >= 3;
+            const segColor = lBad
+              ? "bg-rose-500/20 border-rose-500/50 text-rose-300"
+              : "bg-emerald-500/20 border-emerald-500/50 text-emerald-300";
+            const icon = leg.mode === "BUS" ? "🚌" : "🚆";
+            return `
+              <div style="flex: ${lDur} 1 0%;" class="min-w-[54px] h-6 rounded-md border ${segColor} px-2 flex items-center justify-center gap-1 text-[11px] font-bold font-mono truncate">
+                <span class="text-[10px] shrink-0">${icon}</span>
+                <span class="truncate">${escapeHtmlStr(formatDbDisplayLine(leg))}</span>
+              </div>
+            `;
+          }).join("");
+
+          const startTrackBadge = formatTrackLabel(firstLeg?.from?.track, firstLeg?.mode);
+          const overallStatusHtml = hasCancelled
+            ? `<span class="inline-flex items-center gap-1 text-[11px] font-bold text-rose-400"><span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>Fahrt fällt aus</span>`
+            : (maxDelay > 0
+              ? `<span class="inline-flex items-center gap-1 text-[11px] font-bold text-rose-400"><span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>+${maxDelay}m Verspätung</span>`
+              : `<span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Pünktlich</span>`);
+
+          // Vertical DB-style Timeline inside expanded <details>
+          const timelineParts = [];
+          for (let li = 0; li < legs.length; li++) {
+            const leg = legs[li];
+
+            if (leg.mode === "WALK") {
+              const walkMin = Math.max(1, Math.round((new Date(leg.endTime) - new Date(leg.startTime)) / 60000));
+              const nextLeg = legs[li + 1];
+              const gapMin = nextLeg ? Math.max(walkMin, Math.round((new Date(nextLeg.startTime) - new Date(leg.startTime)) / 60000)) : walkMin;
+              const fromN = escapeHtmlStr(leg.from?.name || "");
+              const toN = escapeHtmlStr(leg.to?.name || "");
+              const sameStation = fromN && toN && fromN === toN;
+              const walkDesc = sameStation
+                ? `Umstieg (${gapMin} Min)`
+                : `Fußweg ${walkMin} Min (${fromN} ➔ ${toN})`;
+              timelineParts.push(`
+                <div class="db-timeline-grid items-stretch py-1">
+                  <div class="text-[10px] font-mono text-slate-400 text-right pr-2 flex items-center justify-end">${gapMin}m</div>
+                  <div class="flex justify-center">
+                    <div class="db-timeline-rail-neutral w-0 border-l-2 border-dotted border-slate-600 h-full min-h-[24px]"></div>
+                  </div>
+                  <div class="pl-2 py-1 text-[11px] text-slate-400 flex items-center gap-1.5">
+                    <span>🚶</span>
+                    <span class="truncate">${walkDesc}</span>
+                  </div>
+                </div>
+              `);
+              continue;
+            }
+
+            // Detect implicit waiting gap if consecutive transit legs have no WALK leg between them
+            if (li > 0 && legs[li - 1].mode !== "WALK") {
+              const prevEnd = new Date(legs[li - 1].endTime).getTime();
+              const curStart = new Date(leg.startTime).getTime();
+              const gapMin = (!isNaN(prevEnd) && !isNaN(curStart)) ? Math.max(0, Math.round((curStart - prevEnd) / 60000)) : 0;
+              if (gapMin > 0) {
+                timelineParts.push(`
+                  <div class="db-timeline-grid items-stretch py-1">
+                    <div class="text-[10px] font-mono text-slate-400 text-right pr-2 flex items-center justify-end">${gapMin}m</div>
+                    <div class="flex justify-center">
+                      <div class="db-timeline-rail-neutral w-0 border-l-2 border-dotted border-slate-600 h-full min-h-[22px]"></div>
+                    </div>
+                    <div class="pl-2 py-1 text-[11px] text-slate-400 flex items-center gap-1.5">
+                      <span>⏱️</span>
+                      <span>Umsteigezeit ${gapMin} Min</span>
+                    </div>
+                  </div>
+                `);
+              }
+            }
+
+            const depStr = formatIsoLocalTime(leg.startTime);
+            const depSchedStr = formatIsoLocalTime(leg.scheduledStartTime);
+            const arrStr = formatIsoLocalTime(leg.endTime);
+            const arrSchedStr = formatIsoLocalTime(leg.scheduledEndTime);
+            const depDelay = calcLegDelayMin(leg.startTime, leg.scheduledStartTime);
+            const arrDelay = calcLegDelayMin(leg.endTime, leg.scheduledEndTime);
+            const legDur = Math.max(1, Math.round((new Date(leg.endTime) - new Date(leg.startTime)) / 60000));
+            const isCancelled = Boolean(leg.cancelled);
+            const legAlert = isCancelled || depDelay >= 3 || arrDelay >= 3;
+
+            const railBg = legAlert ? "bg-rose-500" : "bg-emerald-500";
+            const dotBg = legAlert ? "bg-rose-500 border-rose-300" : "bg-emerald-500 border-emerald-300";
+
+            const depTimeHtml = depDelay > 0
+              ? `<div class="leading-tight"><div class="text-[10px] line-through text-slate-500">${depSchedStr}</div><div class="font-bold text-rose-400">${depStr}</div></div>`
+              : `<span class="font-bold text-slate-100">${depStr}</span>`;
+            const arrTimeHtml = arrDelay > 0
+              ? `<div class="leading-tight"><div class="text-[10px] line-through text-slate-500">${arrSchedStr}</div><div class="font-bold text-rose-400">${arrStr}</div></div>`
+              : `<span class="font-bold text-slate-100">${arrStr}</span>`;
+
+            const fromTrackLbl = formatTrackLabel(leg.from?.track, leg.mode);
+            const toTrackLbl = formatTrackLabel(leg.to?.track, leg.mode);
+            const modeIcon = leg.mode === "BUS" ? "🚌" : "🚆";
+            const lineLabel = escapeHtmlStr(formatDbDisplayLine(leg));
+            const headsign = escapeHtmlStr(leg.headsign || leg.to?.name || "");
+
+            const legStatusBadge = isCancelled
+              ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-950/80 text-rose-300 border border-rose-500/40 shrink-0">AUSFALL</span>`
+              : (depDelay > 0
+                ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-950/80 text-rose-300 border border-rose-500/40 shrink-0">+${depDelay}m</span>`
+                : `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-950/80 text-emerald-300 border border-emerald-500/40 shrink-0">Pünktlich</span>`);
+
+            const stops = Array.isArray(leg.intermediateStops) ? leg.intermediateStops : [];
+            const stopsHtml = stops.length > 0
+              ? `
+                <details class="db-stops-details mt-2">
+                  <summary class="cursor-pointer select-none inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400 hover:text-emerald-400 py-0.5">
+                    <svg class="db-stops-chevron w-3 h-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+                    <span>${stops.length} Zwischenhalt${stops.length === 1 ? "" : "e"}</span>
+                  </summary>
+                  <div class="mt-1.5 space-y-1.5 pl-1 border-l border-slate-700/80 trip-modal-border ml-1">
+                    ${stops.map(s => `
+                      <div class="flex items-center justify-between gap-2 text-[11px] pl-2.5 relative">
+                        <span class="db-stop-dot w-1.5 h-1.5 rounded-full border ${legAlert ? "border-rose-400" : "border-emerald-400"} bg-slate-900 absolute -left-[3.5px]"></span>
+                        <span class="text-slate-300 truncate">${escapeHtmlStr(s.name || "")}</span>
+                        <span class="font-mono text-slate-400 shrink-0">${formatIsoLocalTime(s.departure || s.arrival)}</span>
+                      </div>
+                    `).join("")}
+                  </div>
+                </details>
+              `
+              : "";
+
+            const stripKey = `${idx}_${li}`;
+            legFallbackMap.set(stripKey, {
+              tripId: leg.tripId || "",
+              isCancelled,
+              stops: buildLegFallbackStops(leg)
+            });
+
+            timelineParts.push(`
+              <div class="trip-leg-card rounded-xl border border-slate-800/80 bg-slate-950/50 p-2.5">
+                <!-- Abfahrt -->
+                <div class="db-timeline-grid items-stretch">
+                  <div class="font-mono text-xs text-right pr-2 pt-0.5">${depTimeHtml}</div>
+                  <div class="relative flex justify-center">
+                    <div class="w-[3px] ${railBg} absolute top-2.5 bottom-0"></div>
+                    <span class="w-3 h-3 rounded-full border-2 ${dotBg} relative z-10 mt-1 shrink-0"></span>
+                  </div>
+                  <div class="pl-2 pb-2 flex items-start justify-between gap-2 min-w-0">
+                    <span class="text-xs font-bold text-white leading-snug">${escapeHtmlStr(leg.from?.name || "")}</span>
+                    ${fromTrackLbl ? `<span class="db-platform-badge">${escapeHtmlStr(fromTrackLbl)}</span>` : ""}
+                  </div>
+                </div>
+
+                <!-- Mittelzeile: Linie, Richtung, Dauer & Zwischenhalte -->
+                <div class="db-timeline-grid items-stretch">
+                  <div class="text-[10px] font-mono text-slate-400 text-right pr-2 py-1.5">${legDur} Min</div>
+                  <div class="relative flex justify-center">
+                    <div class="w-[3px] ${railBg} h-full"></div>
+                  </div>
+                  <div class="pl-2 py-1.5 min-w-0">
+                    <div class="flex flex-wrap items-center justify-between gap-1.5">
+                      <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold font-mono bg-slate-800 text-slate-100 border border-slate-700 shrink-0">${modeIcon} ${lineLabel}</span>
+                        <span class="text-[11px] text-slate-400 truncate">Richtung ${headsign}</span>
+                      </div>
+                      ${legStatusBadge}
+                    </div>
+                    ${stopsHtml}
+                  </div>
+                </div>
+
+                <!-- Ankunft -->
+                <div class="db-timeline-grid items-stretch">
+                  <div class="font-mono text-xs text-right pr-2 pt-0.5">${arrTimeHtml}</div>
+                  <div class="relative flex justify-center">
+                    <div class="w-[3px] ${railBg} absolute top-0 h-2.5"></div>
+                    <span class="w-3 h-3 rounded-full border-2 ${dotBg} relative z-10 mt-1 shrink-0"></span>
+                  </div>
+                  <div class="pl-2 pt-0.5 flex items-start justify-between gap-2 min-w-0">
+                    <span class="text-xs font-bold text-slate-200 leading-snug">${escapeHtmlStr(leg.to?.name || "")}</span>
+                    ${toTrackLbl ? `<span class="db-platform-badge">${escapeHtmlStr(toTrackLbl)}</span>` : ""}
+                  </div>
+                </div>
+
+                <!-- Letzte passierte Haltestelle -->
+                <div class="db-last-stop-strip mt-2 pt-2 border-t border-slate-800/70 trip-modal-border text-[11px] flex flex-wrap items-center justify-between gap-1.5 text-slate-400" data-strip-key="${stripKey}" data-trip-id="${escapeHtmlStr(leg.tripId || "")}" data-cancelled="${isCancelled ? "1" : "0"}">
+                  <span class="inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span><span>Ermittle letzte passierte Haltestelle…</span></span>
+                </div>
+              </div>
+            `);
+          }
+
+          return `
+            <details class="trip-itinerary-card db-itin-card rounded-xl border ${idx === 0 ? "border-emerald-500/50" : "border-slate-800"} bg-slate-950/40 overflow-hidden transition-colors" open>
+              <summary class="db-itin-summary cursor-pointer p-3.5 select-none space-y-2.5">
+                <div class="flex items-baseline justify-between gap-2">
+                  <div class="text-base sm:text-lg font-extrabold font-mono text-white tracking-tight flex items-baseline flex-wrap gap-1">
+                    ${depHeadHtml}
+                    <span class="text-slate-500 font-normal text-sm">–</span>
+                    ${arrHeadHtml}
+                  </div>
+                  <div class="text-xs font-mono font-semibold text-slate-300 shrink-0">
+                    ${durMin} Min <span class="text-slate-600 mx-0.5">|</span> ${transferLabel}
+                  </div>
+                </div>
+
+                <div class="db-segment-bar">
+                  ${segmentBarHtml}
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-0.5">
+                  <div class="flex items-center gap-2 min-w-0">
+                    ${overallStatusHtml}
+                    ${startTrackBadge ? `<span class="db-platform-badge">${escapeHtmlStr(startTrackBadge)}</span>` : ""}
+                  </div>
+                  <span class="inline-flex items-center gap-1 text-[11px] font-medium text-slate-400 shrink-0">
+                    <span>Details</span>
+                    <svg class="db-chevron w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+                  </span>
+                </div>
+              </summary>
+
+              <div class="db-sub-bar px-3 py-3 border-t border-slate-800/80 trip-modal-border bg-slate-950/60 space-y-2">
+                ${timelineParts.join("")}
+              </div>
+            </details>
+          `;
+        }).join("");
+
+        // Asynchron alle vollständigen Fahrtverläufe laden, um die letzte passierte Haltestelle exakt zu bestimmen
+        const uniqueTripIds = Array.from(
+          new Set(Array.from(legFallbackMap.values()).map(v => v.tripId).filter(Boolean))
+        );
+        const signal = modalFetchController ? modalFetchController.signal : null;
+        const stopsByTripId = new Map();
+        await Promise.allSettled(
+          uniqueTripIds.map(async (tid) => {
+            const fullStops = await fetchFullTripStops(tid, signal);
+            if (fullStops && fullStops.length > 0) {
+              stopsByTripId.set(tid, fullStops);
+            }
+          })
+        );
+        if (signal && signal.aborted) return;
+
+        bodyEl.querySelectorAll(".db-last-stop-strip").forEach((stripEl) => {
+          const key = stripEl.getAttribute("data-strip-key") || "";
+          const tid = stripEl.getAttribute("data-trip-id") || "";
+          const isCancelAttr = stripEl.getAttribute("data-cancelled") === "1";
+          const meta = legFallbackMap.get(key);
+          const resolvedStops = (tid && stopsByTripId.get(tid)) || (meta ? meta.stops : []);
+          const info = computeLastPassedStopInfo(resolvedStops, isCancelAttr);
+          stripEl.innerHTML = renderLastStopStripHtml(info);
+        });
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+        console.error("openTripPlannerModal fetch error:", err);
+        bodyEl.innerHTML = `
+          <div class="trip-itinerary-card db-itin-card rounded-xl border border-rose-500/40 bg-rose-950/20 p-4 text-center space-y-2">
+            <div class="text-sm font-bold text-rose-300">Verbindungsabruf fehlgeschlagen</div>
+            <div class="text-xs text-slate-400">Bitte nutze den „Auf bahn.de öffnen“-Button unten oder prüfe deine Verbindung.</div>
+          </div>
+        `;
+      } finally {
+        if (timeoutId) clearTimeout(timeoutId);
+      }
+    }
+    window.openTripPlannerModal = openTripPlannerModal;
 
     function renderSelectedTripCard() {
       const hero = document.getElementById("heroRecommendation");
@@ -4093,8 +4772,8 @@
         if (factsEl) factsEl.innerHTML = `<div class="text-slate-400">Bitte morgen ab 08:00 Uhr wieder prüfen.</div>`;
         if (stepsEl) stepsEl.innerHTML = "";
         if (btnAction) {
+          btnAction.disabled = true;
           btnAction.classList.add("hidden");
-          btnAction.removeAttribute("href");
           btnAction.removeAttribute("data-db-app-url");
           btnAction.removeAttribute("data-db-web-url");
         }
@@ -4146,9 +4825,9 @@
         stepsEl.innerHTML = detail.stepsHtml;
       }
       if (btnAction) {
-        btnAction.href = links.webUrl;
-        btnAction.className = "w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition active:scale-95 shrink-0 cursor-pointer flex items-center justify-center gap-2 no-underline";
-        btnAction.textContent = "🚆 In DB Navigator öffnen";
+        btnAction.disabled = false;
+        btnAction.className = "w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition active:scale-95 shrink-0 cursor-pointer flex items-center justify-center gap-2";
+        btnAction.textContent = "🚆 Verbindung & Details";
         btnAction.setAttribute("data-db-app-url", links.appUrl);
         btnAction.setAttribute("data-db-web-url", links.webUrl);
       }
@@ -5875,6 +6554,33 @@
       }
 
 
+
+      // In-App Verbindungs-Modal & Safari-Fallback
+      const btnAction = document.getElementById("recActionButton");
+      if (btnAction) {
+        btnAction.addEventListener("click", () => {
+          const active = state.selectedTrip || getDefaultSelectedTrip();
+          if (active) {
+            openTripPlannerModal(buildTripDetail(active.line, active.plan));
+          }
+        });
+      }
+
+      document.getElementById("btnCloseTripModal")?.addEventListener("click", closeTripPlannerModal);
+      document.getElementById("btnCloseTripModalFooter")?.addEventListener("click", closeTripPlannerModal);
+      document.getElementById("tripPlannerModal")?.addEventListener("click", (e) => {
+        if (e.target && e.target.id === "tripPlannerModal") {
+          closeTripPlannerModal();
+        }
+      });
+      document.getElementById("btnOpenBahnWeb")?.addEventListener("click", () => {
+        window.open(currentModalWebUrl, "_blank", "noopener,noreferrer");
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeTripPlannerModal();
+        }
+      });
 
       // Unlock Web Audio on first user interaction anywhere
 
